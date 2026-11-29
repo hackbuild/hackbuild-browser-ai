@@ -47,11 +47,15 @@ function hosted<P>(setupMount: (host: HTMLElement, props: P, emit: Emit) => Moun
 export const ModelSelect = defineComponent({
   name: "ModelSelect",
   props: {
+    /** The job to pick for when no pick is passed: chat, voice, transcribe, detect and the rest. */
     job: { type: String as PropType<Job>, default: "chat" },
+    /** A picker made with useModelPick, shared with the code that uses the model. Without one the view makes its own and emits it as `pick`. */
     pick: { type: Object as PropType<ModelPick>, default: undefined },
     variant: { type: String as PropType<"line" | "chip">, default: "line" },
     go: { type: Boolean, default: true },
+    /** What this machine can run, from probe(); rows it cannot run say why. Used only when no pick is passed. */
     env: { type: Object as PropType<Env>, default: undefined },
+    /** Fetches and starts the chosen model, such as jobLoader(job). Used only when no pick is passed. */
     loader: { type: Function as PropType<Loader>, default: undefined },
   },
   emits: ["choose", "pick", "loaded", "failed"],
@@ -255,7 +259,9 @@ export const MaskRack = defineComponent({
 export const ModelJobs = defineComponent({
   name: "ModelJobs",
   props: {
+    /** The rack made with useJobsPick: one picker per job, presets and load all. */
     jobs: { type: Object as PropType<JobsPick>, required: true },
+    /** Draw the pink load all. Off on a gate, whose own button is the pink action. */
     go: { type: Boolean, default: true },
   },
   setup: hosted<{ jobs: JobsPick; go: boolean }>((host, p) => mountModelJobs(host, p.jobs, { go: p.go }), (p) => [p.jobs, p.go]),
