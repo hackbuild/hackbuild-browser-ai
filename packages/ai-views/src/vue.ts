@@ -83,9 +83,13 @@ export const ModelSelect = defineComponent({
 export const ChatPane = defineComponent({
   name: "ChatPane",
   props: {
+    /** The thread to draw, from chatThread or a chatList's thread. */
     thread: { type: Object as PropType<ChatThread>, required: true },
+    /** The reply's name in its head. */
     name: { type: String, default: "reply" },
+    /** The empty state's line, shown until the first turn. */
     emptyName: { type: String, default: "what are we working on?" },
+    /** A plain note under the empty state's line. */
     emptyNote: { type: String, default: "" },
   },
   setup: hosted<{ thread: ChatThread; name: string; emptyName: string; emptyNote: string }>(
@@ -97,7 +101,12 @@ export const ChatPane = defineComponent({
 /** Vue component for the message box of a chat thread. */
 export const Composer = defineComponent({
   name: "Composer",
-  props: { thread: { type: Object as PropType<ChatThread>, required: true }, placeholder: { type: String, default: "say something" } },
+  props: {
+    /** The thread a message goes to. */
+    thread: { type: Object as PropType<ChatThread>, required: true },
+    /** The box's placeholder. */
+    placeholder: { type: String, default: "say something" },
+  },
   setup: hosted<{ thread: ChatThread; placeholder: string }>((host, p) => mountComposer(host, p.thread, { placeholder: p.placeholder }), (p) => [p.thread]),
 });
 
@@ -105,12 +114,19 @@ export const Composer = defineComponent({
 export const TranscribeDrop = defineComponent({
   name: "TranscribeDrop",
   props: {
+    /** The queue from transcribeQueue: files, their transcripts, edits and undo. */
     queue: { type: Object as PropType<Queue>, required: true },
+    /** The file types the picker offers; a drop takes any audio or video. */
     accept: { type: String, default: "audio/*,video/*" },
+    /** A sample button's label; empty hides it. A press emits `sample` for the page to queue one. */
     sampleLabel: { type: String, default: "" },
+    /** The zone's line before anything is dropped. */
     title: { type: String, default: "" },
+    /** A plain note under the line. */
     note: { type: String, default: "" },
+    /** Add a "choose a folder" button; a dropped folder is read whole either way. */
     folders: { type: Boolean, default: false },
+    /** Show the lines the cleanup dropped (repeats, phantom text), struck through. */
     showDropped: { type: Boolean, default: false },
   },
   emits: ["sample", "drop"],
@@ -134,7 +150,14 @@ export const TranscribeDrop = defineComponent({
 /** Vue component for the export menu of a transcribe queue: four formats, copy, all as zip, undo and redo. */
 export const ExportMenu = defineComponent({
   name: "ExportMenu",
-  props: { queue: { type: Object as PropType<Queue>, required: true }, tool: { type: String, default: "" }, go: { type: Boolean, default: false } },
+  props: {
+    /** The queue from transcribeQueue: files, their transcripts, edits and undo. */
+    queue: { type: Object as PropType<Queue>, required: true },
+    /** The tool name written into an export's header and the zip manifest. */
+    tool: { type: String, default: "" },
+    /** Make the main export button the pink action. */
+    go: { type: Boolean, default: false },
+  },
   setup: hosted<{ queue: Queue; tool: string; go: boolean }>((host, p) => mountExportMenu(host, p.queue, { go: p.go, ...(p.tool ? { tool: p.tool } : {}) }), (p) => [p.queue, p.go]),
 });
 
@@ -170,28 +193,48 @@ export const SourcesDrop = defineComponent({
 /** Vue component for a persona rack. */
 export const PersonaRack = defineComponent({
   name: "PersonaRack",
-  props: { rack: { type: Object as PropType<PersonaState>, required: true } },
+  props: {
+    /** The persona state from personaRack: name, prompt, presets and saved ones. */
+    rack: { type: Object as PropType<PersonaState>, required: true },
+  },
   setup: hosted<{ rack: PersonaState }>((host, p) => mountPersonaRack(host, p.rack), (p) => [p.rack]),
 });
 
 /** Vue component for a voice row. */
 export const VoiceRow = defineComponent({
   name: "VoiceRow",
-  props: { row: { type: Object as PropType<VoiceState>, required: true }, test: { type: String, default: "" } },
+  props: {
+    /** The voice state from voiceRow: voice, rate, pitch and auto speak. */
+    row: { type: Object as PropType<VoiceState>, required: true },
+    /** The line the test button reads; empty uses the row's own. */
+    test: { type: String, default: "" },
+  },
   setup: hosted<{ row: VoiceState; test: string }>((host, p) => mountVoiceRow(host, p.row, p.test ? { test: p.test } : {}), (p) => [p.row]),
 });
 
 /** Vue component for the voice clone row of a speaker; `can` says the loaded voice clones. */
 export const VoiceClone = defineComponent({
   name: "VoiceClone",
-  props: { speaker: { type: Object as PropType<Speaker>, required: true }, can: { type: Boolean, default: true }, seconds: { type: Number, default: 10 }, hint: { type: String, default: "" } },
+  props: {
+    /** The speaker from speaker(): its engine takes the reference clip. */
+    speaker: { type: Object as PropType<Speaker>, required: true },
+    /** Whether the loaded voice can clone; when false the row says to load one that can. */
+    can: { type: Boolean, default: true },
+    /** How many seconds the microphone records. */
+    seconds: { type: Number, default: 10 },
+    /** A plain line under the row. */
+    hint: { type: String, default: "" },
+  },
   setup: hosted<{ speaker: Speaker; can: boolean; seconds: number; hint: string }>((host, p) => mountVoiceClone(host, p.speaker, { seconds: p.seconds, can: () => p.can, ...(p.hint ? { hint: p.hint } : {}) }), (p) => [p.speaker, p.can]),
 });
 
 /** Vue component for the session menu of a chat list; emits `import` with the number of chats. */
 export const SessionMenu = defineComponent({
   name: "SessionMenu",
-  props: { list: { type: Object as PropType<ChatListState>, required: true } },
+  props: {
+    /** The chat list to export, import and clear. */
+    list: { type: Object as PropType<ChatListState>, required: true },
+  },
   emits: ["import"],
   setup: hosted<{ list: ChatListState }>((host, p, emit) => mountSessionMenu(host, p.list, { onImport: (n) => emit("import", n) }), (p) => [p.list]),
 });
@@ -199,7 +242,12 @@ export const SessionMenu = defineComponent({
 /** Vue component for the selected transcript, or its export buttons when `exports` is set. */
 export const TranscriptView = defineComponent({
   name: "TranscriptView",
-  props: { queue: { type: Object as PropType<Queue>, required: true }, exports: { type: Boolean, default: false } },
+  props: {
+    /** The queue from transcribeQueue: files, their transcripts, edits and undo. */
+    queue: { type: Object as PropType<Queue>, required: true },
+    /** Show the export buttons for the selected file instead of its lines. */
+    exports: { type: Boolean, default: false },
+  },
   setup: hosted<{ queue: Queue; exports: boolean }>((host, p) => (p.exports ? mountTranscriptExports(host, p.queue) : mountTranscriptView(host, p.queue)), (p) => [p.queue, p.exports]),
 });
 
@@ -270,7 +318,10 @@ export const ModelJobs = defineComponent({
 /** Vue component for the file list of a transcribe queue. */
 export const TranscribeQueue = defineComponent({
   name: "TranscribeQueue",
-  props: { queue: { type: Object as PropType<Queue>, required: true } },
+  props: {
+    /** The queue from transcribeQueue: files, their transcripts, edits and undo. */
+    queue: { type: Object as PropType<Queue>, required: true },
+  },
   setup: hosted<{ queue: Queue }>((host, p) => mountTranscribeQueue(host, p.queue), (p) => [p.queue]),
 });
 
@@ -294,14 +345,26 @@ export const MemoryInspector = defineComponent({
 /** Vue component for the chat list rail of a `chatList`. */
 export const ChatList = defineComponent({
   name: "ChatList",
-  props: { list: { type: Object as PropType<ChatListState>, required: true }, label: { type: String, default: "chats" } },
+  props: {
+    /** The chats, from chatList: each a thread, one of them open. */
+    list: { type: Object as PropType<ChatListState>, required: true },
+    /** The rail's accessible name. */
+    label: { type: String, default: "chats" },
+  },
   setup: hosted<{ list: ChatListState; label: string }>((host, p) => mountChatList(host, p.list, { label: p.label }), (p) => [p.list]),
 });
 
 /** Vue component that shows what the next request carries against the context budget. */
 export const ContextMeter = defineComponent({
   name: "ContextMeter",
-  props: { thread: { type: Object as PropType<ChatThread>, required: true }, budget: { type: Number, default: 4096 }, system: { type: String, default: "" } },
+  props: {
+    /** The thread whose next request is measured. */
+    thread: { type: Object as PropType<ChatThread>, required: true },
+    /** The model's context window in tokens. */
+    budget: { type: Number, default: 4096 },
+    /** The system prompt that rides with every request. */
+    system: { type: String, default: "" },
+  },
   setup: hosted<{ thread: ChatThread; budget: number; system: string }>((host, p) => mountContextMeter(host, p.thread, { budget: () => p.budget, system: () => p.system }), (p) => [p.thread]),
 });
 

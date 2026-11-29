@@ -61,7 +61,7 @@ export const ICON = {
   zoomIn: svg('<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M11 8v6M8 11h6"/>'),
   zoomOut: svg('<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M8 11h6"/>'),
   fit: svg('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'),
-  x: svg('<path d="M6 6l12 12M18 6 6 18"/>', 13),
+  x: svg('<path d="M6 6l12 12M18 6 6 18"/>', 14),
   copy: svg('<rect x="9" y="9" width="11" height="11"/><path d="M5 15V4h11"/>', 14),
   redoMsg: svg('<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>', 14),
   point: svg('<circle cx="12" cy="12" r="3"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/>', 18),
@@ -72,6 +72,6 @@ export const ICON = {
   camera: svg('<path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/>'),
   menu: svg('<path d="M4 6h16M4 12h16M4 18h16"/>'),
   plus: svg('<path d="M12 5v14M5 12h14"/>', 14),
-  pen: svg('<path d="M4 20h4L19 9l-4-4L4 16z"/>', 13),
-  trash: svg('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>', 13),
+  pen: svg('<path d="M4 20h4L19 9l-4-4L4 16z"/>', 14),
+  trash: svg('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>', 14),
 } as const;
