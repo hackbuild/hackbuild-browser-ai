@@ -165,7 +165,9 @@ export const ExportMenu = defineComponent({
 export const MemoryPane = defineComponent({
   name: "MemoryPane",
   props: {
+    /** The store to show: a @hackbuild/memory store or anything with the same list, edit and forget calls. */
     memory: { type: Object as PropType<MemoryLike>, required: true },
+    /** The pane's heading. */
     name: { type: String, default: "memory" },
     by: { type: String as PropType<"source" | "kind">, default: "source" },
     kinds: { type: Object as PropType<Record<string, string>>, default: undefined },
@@ -186,7 +188,12 @@ export const MemoryPane = defineComponent({
 /** Vue component for a sources drop: files and folders into memory through `ingest`. */
 export const SourcesDrop = defineComponent({
   name: "SourcesDrop",
-  props: { ingest: { type: Function as PropType<SourcesDropOptions["ingest"]>, required: true }, accept: { type: String, default: "" } },
+  props: {
+    /** @hackbuild/memory `ingest(mem, files, o)` bound to a store; resolves to the files and parts read. */
+    ingest: { type: Function as PropType<SourcesDropOptions["ingest"]>, required: true },
+    /** The file types the picker offers; empty takes text, markdown, csv, json, html, pdf, docx, zip and eml. */
+    accept: { type: String, default: "" },
+  },
   setup: hosted<{ ingest: SourcesDropOptions["ingest"]; accept: string }>((host, p) => mountSourcesDrop(host, { ingest: p.ingest, ...(p.accept ? { accept: p.accept } : {}) }), (p) => [p.ingest]),
 });
 
@@ -257,7 +264,14 @@ export const TranscriptView = defineComponent({
  */
 export const MaskStudio = defineComponent({
   name: "MaskStudio",
-  props: { models: { type: Object as PropType<MaskModels>, default: () => ({}) }, sampleLabel: { type: String, default: "" }, demand: { type: Boolean, default: false } },
+  props: {
+    /** The models it may use: a click segment and a segment everything. With none, the hand tools still work. */
+    models: { type: Object as PropType<MaskModels>, default: () => ({}) },
+    /** A sample button's label; empty hides it. A press emits `sample` for the page to set an image. */
+    sampleLabel: { type: String, default: "" },
+    /** Show the model tools before their models load; using one emits `want` so the page loads it. */
+    demand: { type: Boolean, default: false },
+  },
   emits: ["studio", "sample", "want"],
   setup(props, { emit }) {
     const el = ref<HTMLElement | null>(null);
@@ -281,14 +295,20 @@ export const MaskStudio = defineComponent({
 /** Vue component for the tool rail of a mask studio. */
 export const MaskTools = defineComponent({
   name: "MaskTools",
-  props: { studio: { type: Object as PropType<Studio>, required: true } },
+  props: {
+    /** The studio from mountMaskStudio, or the one MaskStudio emits as `studio`. */
+    studio: { type: Object as PropType<Studio>, required: true },
+  },
   setup: hosted<{ studio: Studio }>((host, p) => mountMaskTools(host, p.studio), (p) => [p.studio]),
 });
 
 /** Vue component for the undo, redo and zoom row of a mask studio. */
 export const MaskVerbs = defineComponent({
   name: "MaskVerbs",
-  props: { studio: { type: Object as PropType<Studio>, required: true } },
+  props: {
+    /** The studio from mountMaskStudio, or the one MaskStudio emits as `studio`. */
+    studio: { type: Object as PropType<Studio>, required: true },
+  },
   setup: hosted<{ studio: Studio }>((host, p) => mountMaskVerbs(host, p.studio), (p) => [p.studio]),
 });
 
@@ -296,8 +316,11 @@ export const MaskVerbs = defineComponent({
 export const MaskRack = defineComponent({
   name: "MaskRack",
   props: {
+    /** The studio from mountMaskStudio, or the one MaskStudio emits as `studio`. */
     studio: { type: Object as PropType<Studio>, required: true },
+    /** Which panel: the found objects, the mask tools, saved masks or the exports. */
     part: { type: String as PropType<"found" | "mask" | "saved" | "export">, default: "found" },
+    /** The exported files' name, without extension. */
     name: { type: String, default: "mask" },
   },
   setup: hosted<{ studio: Studio; part: "found" | "mask" | "saved" | "export"; name: string }>((host, p) => mountMaskRack(host, p.studio, p.part, { name: p.name }), (p) => [p.studio, p.part]),
@@ -328,7 +351,10 @@ export const TranscribeQueue = defineComponent({
 /** Vue component that shows a recall trace as a table. */
 export const MemoryInspector = defineComponent({
   name: "MemoryInspector",
-  props: { recall: { type: Object as PropType<RecallLike | null>, default: null } },
+  props: {
+    /** The last recall from @hackbuild/memory: its query, mode, hits and the trace of each memory scored. */
+    recall: { type: Object as PropType<RecallLike | null>, default: null },
+  },
   setup(props) {
     const el = ref<HTMLElement | null>(null);
     let m: ReturnType<typeof mountMemoryInspector> | null = null;
@@ -375,8 +401,11 @@ export const ContextMeter = defineComponent({
 export const FrameView = defineComponent({
   name: "FrameView",
   props: {
+    /** The picture: a URL, an image, a live video or a canvas. */
     source: { type: [String, Object] as PropType<string | HTMLImageElement | HTMLVideoElement | HTMLCanvasElement | null>, default: null },
+    /** What to draw on it, in image pixels: boxes, landmarks, a caption and a corner tag. */
     results: { type: Object as PropType<FrameResults>, default: () => ({}) },
+    /** Flip it left to right, as a front camera reads. */
     mirror: { type: Boolean, default: false },
   },
   emits: ["view"],
@@ -409,7 +438,10 @@ export const FrameView = defineComponent({
 /** Vue component that opens the camera; emits `feed` with the feed and `frame` with the video at `fps`. */
 export const CameraFeed = defineComponent({
   name: "CameraFeed",
-  props: { fps: { type: Number, default: 4 } },
+  props: {
+    /** How many times a second the video goes out as `frame` while live. */
+    fps: { type: Number, default: 4 },
+  },
   emits: ["feed", "frame"],
   setup: hosted<{ fps: number }>(
     (host, p, emit) => {
