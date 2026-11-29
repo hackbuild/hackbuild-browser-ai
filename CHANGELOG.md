@@ -1,6 +1,6 @@
 # Changelog
 
-Versions follow semver per package. Nothing is published to npm yet.
+Versions follow semver per package; each package is published to npm under @hackbuild.
 
 ## 0.1.0 (unreleased)
 
