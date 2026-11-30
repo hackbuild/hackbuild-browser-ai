@@ -209,6 +209,7 @@ Changes are in the repository [CHANGELOG](../../CHANGELOG.md). Code is MIT ([LIC
 | 2026-11-25 | `test/xl.test.ts`: half float round trip, the second tokenizer's zero padding, the joined 2048 style hidden state, pooled embeds and time ids on every UNet call, the 0.13025 VAE scale, fp16 edges and fp16 timestep, guidance on the negative, a missing output named, and `sdxl-turbo` loaded by id through the hub on fake sessions | passes 5 tests |
 | 2026-11-29 | the graph inputs and outputs of the four `webnn/sdxl-turbo` `*_q4f16.onnx` files, read from the end of each file over a range request (no weights run): text encoder `input_ids` int32 to `hidden_states.11` fp16; text encoder 2 `input_ids` int64 to `text_embeds` and `hidden_states.31` fp16; UNet `sample`, `timestep`, `encoder_hidden_states`, `text_embeds`, `time_ids` fp16 to `out_sample`; VAE `latent_sample` to `sample` fp16 | 13 inputs and outputs (measured); all 13 names matched and 12 dtypes; the second encoder's int64 ids did not, so `XL_IO` gained `ids1` and `ids2` and the record sets `ids2: "int64"` |
 | 2026-11-30 | the same read of `schmuell/sd-turbo-ort-web` at its pinned revision and of `microsoft/stable-diffusion-v1.5-webnn`, and both exports' tokenizer configs | SD-Turbo: the three folder paths exist, fp32 edges, int32 ids, int64 timestep, all as `generate` sends; its tokenizer pads with `!` (id 0), where `generate` padded with the end token, so its form now sets `pad: 0`. SD 1.5: the record's paths did not exist (its graphs are at the repo root) and its UNet is fixed at batch 2 with fp16 inputs, so the record names the root files and says it cannot run (measured). SDXL-Turbo: the first tokenizer pads with the end token and the second with `!`, as `generateXl` does (measured) |
+| 2026-11-30 | SD-Turbo on real weights: the suite's generate app on its dev server, headless Chrome on an Apple M1 with WebGPU (shader-f16, 4 GB max buffer), seed 12345, 2 steps, 512 px, prompt "a weathered brass diving helmet on a workbench, dramatic side light, 35mm photo" | a clear photo of the helmet; download and load 119 s, the first run 9,175 ms including shader compile (measured) |
 | 2026-11-30 | onnxruntime-common 1.27.0 source: a float16 output is a `Float16Array` of values where the browser has one; `floatsOf` decoded it a second time as half bits. Now it decodes only `Uint16Array`; `test/xl.test.ts` checks both forms with a stand in `Float16Array` | `npx vitest run packages/imagegen` passes 24 tests |
 
 ### Not verified by anything
@@ -218,9 +219,8 @@ Changes are in the repository [CHANGELOG](../../CHANGELOG.md). Code is MIT ([LIC
   run on the weights, so image quality and the fp16 VAE's range are
   unchecked. The picker row says not run yet until a browser run checks
   them.
-- SD-Turbo on real onnxruntime-web webgpu: its graphs are read, but no
-  image has been made on the weights, so image quality, speed and memory
-  are unknown.
+- SD-Turbo beyond one M1 run: other GPUs, phones, a warm run's speed
+  and memory use are unknown.
 - SD 1.5: no batch 2 fp16 path is written, so it cannot run.
 - A wasm path: none is written.
 
