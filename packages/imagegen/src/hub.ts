@@ -64,6 +64,7 @@ export function applyForm(form: ImageForm, o: Omit<GenerateOptions, "run">): Omi
   if (form.guidance) out.guidance = Math.min(form.guidance.max, Math.max(form.guidance.min, o.guidance ?? form.guidance.default));
   else delete out.guidance;
   if (!form.negative) delete out.negative;
+  if (form.pad !== undefined) out.pad = form.pad;
   return out;
 }
 

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { createHub, createRegistry } from "@hackbuild/models";
-import { IMAGEGEN_PICKER_RECORDS, XL_IO, formOf, fromHalf, generateXl, loadImagegen, padIds2, toHalf, type SessionLike, type XlSessions } from "@hackbuild/imagegen";
+import { IMAGEGEN_PICKER_RECORDS, XL_IO, floatsOf, formOf, fromHalf, generateXl, loadImagegen, padIds2, toHalf, type SessionLike, type XlSessions } from "@hackbuild/imagegen";
 
 const env = { webgpu: true, f16: true, adapter: null, maxBufferBytes: null, isolated: false, protocol: "https" as const, opfs: true, cacheStorage: true, indexedDB: true, threads: 1, deviceMemoryGB: 8, promptApi: false, notes: [] };
 
@@ -68,6 +68,20 @@ describe("sdxl-turbo pipeline", () => {
     expect(fromHalf(u.encoder_hidden_states!.data as Uint16Array)[3]).toBe(2);
     expect(feeds.unet!.length).toBe(2);
     expect(feeds.te1!.length).toBe(2);
+  });
+
+  test("a Float16Array output holds values and is not decoded again; Uint16Array holds half bits", () => {
+    // onnxruntime-web returns float16 outputs as Float16Array where the browser has one (node 22 has none, so a stand in)
+    const had = (globalThis as { Float16Array?: unknown }).Float16Array;
+    class F16 extends Float32Array {}
+    (globalThis as { Float16Array?: unknown }).Float16Array = F16;
+    try {
+      expect(floatsOf({ type: "float16", data: F16.from([0.375, -2]) })[0]).toBe(0.375);
+      expect(floatsOf({ type: "float16", data: toHalf([0.375]) })[0]).toBe(0.375);
+      expect(floatsOf({ type: "float32", data: Float32Array.from([1.5]) })[0]).toBe(1.5);
+    } finally {
+      (globalThis as { Float16Array?: unknown }).Float16Array = had;
+    }
   });
 
   test("names a missing output", async () => {

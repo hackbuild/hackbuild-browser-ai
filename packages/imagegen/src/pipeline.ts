@@ -7,6 +7,7 @@
  * call so the gpu lock and frame budget apply.
  */
 
+import { floatsOf } from "./half.js";
 import { euler, eulerPlan, gaussian, mulberry32, type Rng, type Spacing } from "./schedule.js";
 
 /** The part of the onnxruntime-web module {@link generate} calls: the Tensor constructor. */
@@ -41,6 +42,8 @@ export interface GenerateOptions {
   guidance?: number;
   /** Timestep spacing: "trailing" for SD-Turbo (default), "leading" for SD 1.5. */
   spacing?: Spacing;
+  /** Token id the prompt is padded with after its end token, to 77. Default the end token itself, as CLIP ViT-L pads (SD 1.5); SD-Turbo's tokenizer pads with 0, the exclamation mark token. */
+  pad?: number;
   /** SD-Turbo is distilled for 1 to 4 steps. Default 1, at most 50. */
   steps?: number;
   seed?: number;
@@ -104,10 +107,10 @@ export async function generate(ort: OrtLike, s: Sessions, tokenize: ClipTokenize
 
   let t = now();
   const encode = async (text: string) => {
-    const ids = padIds(await tokenize(text.length ? text : " "));
+    const ids = padIds(await tokenize(text.length ? text : " "), 77, o.pad);
     const te = await run(() => s.textEncoder.run({ input_ids: new ort.Tensor("int32", ids, [1, 77]) }));
     const hidden = te.last_hidden_state ?? Object.values(te)[0]!;
-    return new ort.Tensor("float32", Float32Array.from(hidden.data), [...(hidden.dims ?? [1, 77, hidden.data.length / 77])]);
+    return new ort.Tensor("float32", floatsOf(hidden), [...(hidden.dims ?? [1, 77, hidden.data.length / 77])]);
   };
   const hiddenTensor = await encode(o.prompt);
   const uncondTensor = cfg ? await encode(o.negative ?? "") : null;
@@ -135,7 +138,7 @@ export async function generate(ort: OrtLike, s: Sessions, tokenize: ClipTokenize
             encoder_hidden_states: h,
           }),
         );
-        return (u.out_sample ?? Object.values(u)[0]!).data;
+        return floatsOf(u.out_sample ?? Object.values(u)[0]!);
       };
       const c = await unet(hiddenTensor);
       let e: ArrayLike<number> = c;
@@ -160,5 +163,5 @@ export async function generate(ort: OrtLike, s: Sessions, tokenize: ClipTokenize
   const v = await run(() => s.vaeDecoder.run({ latent_sample: new ort.Tensor("float32", vin, [1, 4, lw, lw]) }));
   ms.vae = now() - t;
   o.onStep?.({ stage: "decode", step: steps, steps, ms: ms.vae });
-  return { width: size, height: size, rgba: toRgba((v.sample ?? Object.values(v)[0]!).data, size, size), seed, ms };
+  return { width: size, height: size, rgba: toRgba(floatsOf(v.sample ?? Object.values(v)[0]!), size, size), seed, ms };
 }

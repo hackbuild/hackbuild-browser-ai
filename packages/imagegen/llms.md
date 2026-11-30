@@ -72,7 +72,7 @@ The timesteps of a run and their sigmas, from eulerPlan.
 function floatsOf(t: Out): Float32Array
 ```
 
-An output's floats; fp16 outputs (type "float16" or Uint16Array data) are decoded.
+An output's floats.
 
 ```ts
 class FormError extends Error {
@@ -132,6 +132,7 @@ interface GenerateOptions {
   negative?: string;
   now?: () => number;
   onStep?: (p: { ms: number; stage: "text" | "denoise" | "decode"; step: number; steps: number }) => void;
+  pad?: number;
   prompt: string;
   rng?: Rng;
   run?: <T>(fn: () => Promise<T>) => Promise<T>;
@@ -157,6 +158,7 @@ interface ImageForm {
   guidance: { default: number; max: number; min: number; step: number } | null;
   negative: boolean;
   note: string;
+  pad?: number;
   pipeline?: "sd" | "sdxl";
   sizes: number[];
   spacing: Spacing;
@@ -407,10 +409,10 @@ ctx2d.putImageData(new ImageData(img.rgba, img.width, img.height), 0, 0);
 ### from the concepts
 
 ```ts
-const rec = IMAGEGEN_RECORDS[1];        // sd-1.5
-button.textContent = loadLabel(rec);    // "load stable diffusion 1.5, about 2.0 gb (vendor)"
+const rec = IMAGEGEN_RECORDS[0];        // sd-turbo
+button.textContent = loadLabel(rec);    // "load sd-turbo 512, about 2.4 gb (vendor)"
 const gen = await loadImagegen(hub, { id: rec.id });
-const img = await gen.generate(tokenize, { prompt, negative, seed, signal });
+const img = await gen.generate(tokenize, { prompt, seed, signal });
 ```
 
 ## Mistakes to avoid

@@ -28,6 +28,8 @@ export interface ImageForm {
   tokenizer: string;
   /** Session keys of the graphs in the loaded ort model; `textEncoder2` for SDXL. */
   graphs: { textEncoder: string; textEncoder2?: string; unet: string; vaeDecoder: string };
+  /** Token id the export's tokenizer pads with after the end token; unset pads with the end token. SDXL keeps its own in `xl.pad2`. */
+  pad?: number;
   /** "sdxl" runs `generateXl` (two encoders, pooled embeddings, time ids); "sd" (default) runs `generate`. */
   pipeline?: "sd" | "sdxl";
   /** Input and output names and dtypes for the SDXL pipeline, over `XL_IO`. */
@@ -39,6 +41,8 @@ export type ImagegenRecord = ModelRecord & { form: ImageForm };
 
 const graphs = { textEncoder: "text_encoder", unet: "unet", vaeDecoder: "vae_decoder" };
 const files = [{ path: "text_encoder/model.onnx" }, { path: "unet/model.onnx" }, { path: "vae_decoder/model.onnx" }];
+// the WebNN SD 1.5 export keeps its fp16 graphs at the repo root (its file listing, 2026-11-29)
+const SD15 = ["Stable-Diffusion-v1.5-text-encoder-float16", "sd-unet-v1.5-model-b2c4h64w64s77-float16-compute-and-inputs-layernorm", "Stable-Diffusion-v1.5-vae-decoder-float16-fp32-instancenorm"] as const;
 // fixed free dimensions for a 512 pixel image at batch 1; ort ignores names a graph lacks
 const free512 = {
   freeDimensionOverrides: { batch_size: 1, num_channels: 4, height: 64, width: 64, sequence_length: 77, num_channels_latent: 4, height_latent: 64, width_latent: 64 },
@@ -66,7 +70,7 @@ export const IMAGEGEN_RECORDS: ImagegenRecord[] = [
     notes: [
       "webgpu only, no wasm floor",
       "tokenizer: Xenova/clip-vit-base-patch16 through transformers.js (CLIP weights MIT)",
-      "graph file paths inferred, not checked against the repo",
+      "graph files, names and dtypes read from the export (measured): fp32 edges, int32 input_ids, int64 timestep; pads with token 0",
     ],
     form: {
       steps: { min: 1, max: 4, default: 2 },
@@ -76,6 +80,8 @@ export const IMAGEGEN_RECORDS: ImagegenRecord[] = [
       spacing: "trailing",
       note: "distilled from sd 2.1. 1 to 4 steps, no negative prompt. the fastest path.",
       tokenizer: "Xenova/clip-vit-base-patch16",
+      // the export's tokenizer pads with the exclamation mark token, id 0 (its special_tokens_map.json and vocab.json, measured 2026-11-30)
+      pad: 0,
       graphs,
     },
   },
@@ -87,7 +93,8 @@ export const IMAGEGEN_RECORDS: ImagegenRecord[] = [
     group: "good",
     provides: ["imagegen"],
     provider: "ort",
-    source: { repo: "microsoft/stable-diffusion-v1.5-webnn", files },
+    unrunnable: "its unet takes a fixed batch of 2 at 64 by 64 latents with fp16 inputs (measured from the graph); the pipeline sends batch 1 in fp32.",
+    source: { repo: "microsoft/stable-diffusion-v1.5-webnn", files: SD15.map((g) => ({ path: `${g}.onnx` })) },
     // fp16 text encoder 246.5, unet 1719.4, vae 99.1 MB in the hub listing, no safety checker (vendor, 2026-11-25), in MiB
     sizeMB: 1969,
     sizeSource: "vendor",
@@ -97,7 +104,7 @@ export const IMAGEGEN_RECORDS: ImagegenRecord[] = [
     place: "gpu",
     runtime: "onnxruntime-web@1.27.0",
     notes: [
-      "about 2 GB (vendor); the repo, its file paths and its input dtypes are inferred and not checked",
+      "about 2 GB (vendor). the export's three graphs were read (measured): int32 input_ids, fp16 hidden states, a unet fixed at batch 2 with fp16 sample and int64 timestep, an fp16 vae",
       "runs the unet twice a step for guidance, so a step costs about twice an sd-turbo step (inferred)",
       "tokenizer: Xenova/clip-vit-base-patch16 through transformers.js (CLIP weights MIT)",
     ],
@@ -109,7 +116,7 @@ export const IMAGEGEN_RECORDS: ImagegenRecord[] = [
       spacing: "leading",
       note: "classic sd, openrail-m licence. 20 to 30 steps with guidance, takes a negative prompt. slower per image.",
       tokenizer: "Xenova/clip-vit-base-patch16",
-      graphs,
+      graphs: { textEncoder: SD15[0], unet: SD15[1], vaeDecoder: SD15[2] },
     },
   },
 ];

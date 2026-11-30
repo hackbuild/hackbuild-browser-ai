@@ -105,6 +105,7 @@ A [generate](#generate-1) request: prompt, steps, seed, size, guidance, spacing,
 | <a id="property-negative"></a> `negative?` | `string` | Used only when guidance is above 1; the empty prompt when absent. |
 | <a id="property-now"></a> `now?` | () => `number` | - |
 | <a id="property-onstep"></a> `onStep?` | (`p`) => `void` | - |
+| <a id="property-pad"></a> `pad?` | `number` | Token id the prompt is padded with after its end token, to 77. Default the end token itself, as CLIP ViT-L pads (SD 1.5); SD-Turbo's tokenizer pads with 0, the exclamation mark token. |
 | <a id="property-prompt"></a> `prompt` | `string` | - |
 | <a id="property-rng"></a> `rng?` | [`Rng`](#rng) | Replaces the seeded noise source. |
 | <a id="property-run"></a> `run?` | \<`T`\>(`fn`) => `Promise`\<`T`\> | Wraps each graph call, e.g. (fn) =\> hub.run(loaded, () =\> fn(), \{ frameBudgetMs: 12 \}). |
@@ -132,6 +133,7 @@ What the generate form shows for a model: step range, guidance, negative prompt,
 | <a id="property-guidance-1"></a> `guidance` | \| \{ `default`: `number`; `max`: `number`; `min`: `number`; `step`: `number`; \} \| `null` | Classifier free guidance; null when the model takes none and the field is hidden. |
 | <a id="property-negative-1"></a> `negative` | `boolean` | Show a negative prompt field. Only models run with guidance use one. |
 | <a id="property-note"></a> `note` | `string` | One line under the select saying what the model is. |
+| <a id="property-pad-1"></a> `pad?` | `number` | Token id the export's tokenizer pads with after the end token; unset pads with the end token. SDXL keeps its own in `xl.pad2`. |
 | <a id="property-pipeline"></a> `pipeline?` | `"sd"` \| `"sdxl"` | "sdxl" runs `generateXl` (two encoders, pooled embeddings, time ids); "sd" (default) runs `generate`. |
 | <a id="property-sizes"></a> `sizes` | `number`[] | Output sides in pixels the graphs accept, the default first. |
 | <a id="property-spacing-1"></a> `spacing` | [`Spacing`](#spacing) | - |
@@ -269,8 +271,8 @@ Input and output names and dtypes of an SDXL export; [XL\_IO](#xl_io) holds the 
 | ------ | ------ | ------ |
 | <a id="property-hidden1"></a> `hidden1` | `string` | Hidden state output of the first encoder; the penultimate layer of 12. |
 | <a id="property-hidden2"></a> `hidden2` | `string` | Hidden state output of the second encoder; the penultimate layer of 32. |
-| <a id="property-ids1"></a> `ids1` | `"int64"` \| `"int32"` | Token id dtype of the first and second text encoder. |
-| <a id="property-ids2"></a> `ids2` | `"int64"` \| `"int32"` | - |
+| <a id="property-ids1"></a> `ids1` | `"int64"` \| `"int32"` | Token id dtype of the first text encoder. |
+| <a id="property-ids2"></a> `ids2` | `"int64"` \| `"int32"` | Token id dtype of the second text encoder; the WebNN SDXL-Turbo export takes int64. |
 | <a id="property-io"></a> `io` | `"float32"` \| `"float16"` | Float tensor dtype at every graph edge. |
 | <a id="property-pad2"></a> `pad2` | `number` | Token id the second tokenizer pads with after the end token: 0, the exclamation mark token. |
 | <a id="property-pooled"></a> `pooled` | `string` | Pooled projection output of the second encoder. |
@@ -518,7 +520,9 @@ The timesteps and sigmas for `steps` steps with the given spacing (trailing by d
 function floatsOf(t): Float32Array;
 ```
 
-An output's floats; fp16 outputs (type "float16" or Uint16Array data) are decoded.
+An output's floats. onnxruntime-web gives a float16 output as a
+Float16Array of real values where the browser has one, and as Uint16Array
+half bits where it does not; only the bits are decoded.
 
 #### Parameters
 

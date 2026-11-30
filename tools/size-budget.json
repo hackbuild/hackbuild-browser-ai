@@ -1,6 +1,6 @@
 {
   "about": "gzip level 9 bytes (measured) per published file; CI fails when a file moves more than 5 percent from its row. Rewrite with node tools/lint-packages.mjs --update-budget after a reviewed change.",
-  "measured": "2026-11-26",
+  "measured": "2026-11-30",
   "margin": 0.05,
   "packages": {
     "@hackbuild/act": {
@@ -13,7 +13,7 @@
     },
     "@hackbuild/ai-elements": {
       "main: dist/index.js bundled": 582,
-      "dist/single/index.iife.js": 93023
+      "dist/single/index.iife.js": 93232
     },
     "@hackbuild/ai-env": {
       "main: dist/index.js bundled": 6442,
@@ -52,8 +52,8 @@
       "dist/single/index.iife.js": 34020
     },
     "@hackbuild/imagegen": {
-      "main: dist/index.js bundled": 8273,
-      "dist/single/index.iife.js": 7985
+      "main: dist/index.js bundled": 8693,
+      "dist/single/index.iife.js": 8417
     },
     "@hackbuild/listen": {
       "main: dist/index.js bundled": 7258,
@@ -105,8 +105,8 @@
       "dist/single/index.iife.js": 5978
     },
     "@hackbuild/ai-views": {
-      "main: dist/index.js bundled": 21606,
-      "dist/single/elements.iife.js": 100083
+      "main: dist/index.js bundled": 21601,
+      "dist/single/elements.iife.js": 100338
     }
   }
 }

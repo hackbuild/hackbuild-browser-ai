@@ -4,6 +4,22 @@ Versions follow semver per package; each package is published to npm under @hack
 
 ## 0.1.0 (unreleased)
 
+### Image model exports read, 2026-11-30
+
+- imagegen 0.2.2 to 0.2.3: `floatsOf` decodes only `Uint16Array` half
+  bits; onnxruntime-web 1.27 gives float16 outputs as a `Float16Array`
+  of values where the browser has one, which it used to decode twice,
+  and the SD pipeline reads its outputs through it too. The SD-Turbo
+  export's tokenizer pads with id 0, so `ImageForm.pad` and
+  `GenerateOptions.pad` were added and its form sets `pad: 0` (measured
+  from its tokenizer files). The SD 1.5 record named folder paths its
+  repo does not have; it now names the root files and carries
+  `unrunnable`, since that UNet is fixed at batch 2 with fp16 inputs
+  (measured from the graph). `XlIo.ids2` has its own doc comment; the
+  README count of the SDXL-Turbo graph read is corrected to 13 inputs
+  and outputs, 12 dtypes matched. ai-views 0.1.12 and ai-elements
+  0.2.7 move their pins.
+
 ### SDXL-Turbo graph names, 2026-11-29
 
 - imagegen 0.2.1 to 0.2.2: the four `webnn/sdxl-turbo` graphs were read

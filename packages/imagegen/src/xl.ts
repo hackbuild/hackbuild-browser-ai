@@ -11,6 +11,11 @@
 
 import { padIds, toRgba, type ClipTokenize, type Generated, type GenerateOptions, type OrtLike, type SessionLike } from "./pipeline.js";
 import { euler, eulerPlan, gaussian, mulberry32 } from "./schedule.js";
+import { floatsOf, toHalf } from "./half.js";
+
+export { floatsOf, fromHalf, toHalf } from "./half.js";
+
+type Out = { data: ArrayLike<number>; dims?: readonly number[]; type?: string };
 
 /** The four graphs of an SDXL export: two text encoders, the UNet and the VAE decoder. */
 export interface XlSessions {
@@ -26,8 +31,9 @@ export interface XlIo {
   io: "float32" | "float16";
   /** UNet timestep dtype. */
   timestep: "int64" | "float32" | "float16";
-  /** Token id dtype of the first and second text encoder. */
+  /** Token id dtype of the first text encoder. */
   ids1: "int32" | "int64";
+  /** Token id dtype of the second text encoder; the WebNN SDXL-Turbo export takes int64. */
   ids2: "int32" | "int64";
   /** Hidden state output of the first encoder; the penultimate layer of 12. */
   hidden1: string;
@@ -56,69 +62,6 @@ export const XL_IO: Readonly<XlIo> = {
 
 /** The CLIP end of text token. */
 const EOT = 49407;
-
-/** Float32 to IEEE 754 half bits, round to nearest even. */
-export function toHalf(f: ArrayLike<number>): Uint16Array {
-  const out = new Uint16Array(f.length);
-  const b = new Float32Array(1);
-  const u = new Uint32Array(b.buffer);
-  for (let i = 0; i < f.length; i++) {
-    b[0] = f[i]!;
-    const x = u[0]!;
-    const sign = (x >>> 16) & 0x8000;
-    const exp = (x >>> 23) & 0xff;
-    let mant = x & 0x7fffff;
-    if (exp === 0xff) {
-      out[i] = sign | 0x7c00 | (mant ? 0x200 : 0);
-      continue;
-    }
-    const e = exp - 127 + 15;
-    if (e >= 31) {
-      out[i] = sign | 0x7c00;
-      continue;
-    }
-    if (e <= 0) {
-      if (e < -10) {
-        out[i] = sign;
-        continue;
-      }
-      mant |= 0x800000;
-      const shift = 14 - e;
-      let h = mant >>> shift;
-      const rem = mant & ((1 << shift) - 1);
-      const half = 1 << (shift - 1);
-      if (rem > half || (rem === half && h & 1)) h++;
-      out[i] = sign | h;
-      continue;
-    }
-    let h = (e << 10) | (mant >>> 13);
-    const rem = mant & 0x1fff;
-    if (rem > 0x1000 || (rem === 0x1000 && h & 1)) h++;
-    out[i] = sign | h;
-  }
-  return out;
-}
-
-/** IEEE 754 half bits to float32. */
-export function fromHalf(h: ArrayLike<number>): Float32Array {
-  const out = new Float32Array(h.length);
-  for (let i = 0; i < h.length; i++) {
-    const v = h[i]!;
-    const s = v & 0x8000 ? -1 : 1;
-    const e = (v >>> 10) & 0x1f;
-    const m = v & 0x3ff;
-    out[i] = e === 0 ? s * m * 2 ** -24 : e === 31 ? (m ? NaN : s * Infinity) : s * (1 + m / 1024) * 2 ** (e - 15);
-  }
-  return out;
-}
-
-type Out = { data: ArrayLike<number>; dims?: readonly number[]; type?: string };
-
-/** An output's floats; fp16 outputs (type "float16" or Uint16Array data) are decoded. */
-export function floatsOf(t: Out): Float32Array {
-  if (t.type === "float16" || t.data instanceof Uint16Array) return fromHalf(t.data);
-  return Float32Array.from(t.data);
-}
 
 /** CLIP ids for the second encoder: up to the first end token, then `pad` to 77. */
 export function padIds2(ids: ArrayLike<number>, pad = 0): Int32Array {

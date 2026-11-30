@@ -2,7 +2,7 @@
 
 Generate an image from a prompt in your tab with SD-Turbo, SD 1.5 or SDXL-Turbo on onnxruntime-web WebGPU, seeded so the same seed gives the same start.
 
-[![npm](https://img.shields.io/npm/v/@hackbuild/imagegen)](https://www.npmjs.com/package/@hackbuild/imagegen) [![licence MIT](https://img.shields.io/badge/licence-MIT-blue)](../../LICENSE) ![gzip 8.3 kB measured](https://img.shields.io/badge/gzip-8.3%20kB-blue) ![types included](https://img.shields.io/badge/types-included-blue)
+[![npm](https://img.shields.io/npm/v/@hackbuild/imagegen)](https://www.npmjs.com/package/@hackbuild/imagegen) [![licence MIT](https://img.shields.io/badge/licence-MIT-blue)](../../LICENSE) ![gzip 8.7 kB measured](https://img.shields.io/badge/gzip-8.7%20kB-blue) ![types included](https://img.shields.io/badge/types-included-blue)
 
 Browser status: no model run of this package has been verified in a real browser yet.
 
@@ -85,10 +85,10 @@ ctx2d.putImageData(new ImageData(img.rgba, img.width, img.height), 0, 0);
 Register an ort provider once per page (`ortProvider` from @hackbuild/devices), call `attachImagegen`, then `loadImagegen` with a record id or the `imagegen` capability. The three graphs come through the shared weight store, once, and are keyed by their folder (`text_encoder`, `unet`, `vae_decoder`), since all three files are named `model.onnx`. Every graph call runs under `hub.run`, so the gpu lock and frame budget apply. A record without a form (the stub) gets SD-Turbo's. In stub mode, register `stubFactory({ imagegen: () => stubImagegenModel() })` for a grey image with no weights.
 
 ```ts
-const rec = IMAGEGEN_RECORDS[1];        // sd-1.5
-button.textContent = loadLabel(rec);    // "load stable diffusion 1.5, about 2.0 gb (vendor)"
+const rec = IMAGEGEN_RECORDS[0];        // sd-turbo
+button.textContent = loadLabel(rec);    // "load sd-turbo 512, about 2.4 gb (vendor)"
 const gen = await loadImagegen(hub, { id: rec.id });
-const img = await gen.generate(tokenize, { prompt, negative, seed, signal });
+const img = await gen.generate(tokenize, { prompt, seed, signal });
 ```
 
 ### each model has a form
@@ -101,7 +101,7 @@ Each record carries a `form`, the fields a model select reshapes the form to. `a
 | `sd-1.5` | 5, 40, 22 | 1 to 12, 7.5 | yes | 512 | leading, offset 1 |
 | `sdxl-turbo`, in `IMAGEGEN_PICKER_RECORDS` | 1, 4, 1 | none | no | 512 | trailing |
 
-SDXL-Turbo has two text encoders and the pipeline here runs one, so it is listed for pickers and not registered.
+SDXL-Turbo has two text encoders and runs on `generateXl`, so it is listed for pickers and not registered. SD 1.5 carries `unrunnable`: its export's UNet is fixed at a batch of 2 with fp16 inputs, read from the graph, and `generate` sends batch 1 in fp32, so a picker shows it as unable to run here.
 
 ### the scheduler
 
@@ -117,11 +117,13 @@ Noise is mulberry32 seeded, through Box-Muller to a normal; pass `rng` to replac
 
 ### graph names and sizes
 
-The text encoder maps `input_ids` to `last_hidden_state`; the UNet maps `sample`, `timestep` (int64) and `encoder_hidden_states` to `out_sample`; the VAE decoder maps `latent_sample` to `sample`. The latent is divided by `VAE_SCALE` (0.18215) before decoding. Output sides are multiples of 8; the default is 512.
+The text encoder maps `input_ids` (int32) to `last_hidden_state`; the UNet maps `sample`, `timestep` (int64) and `encoder_hidden_states` to `out_sample`; the VAE decoder maps `latent_sample` to `sample`. The SD-Turbo export has fp32 edges, read from its graphs. The prompt is padded to 77 ids with the form's `pad`: 0 for SD-Turbo, whose tokenizer files pad with `!`, else the end token. The latent is divided by `VAE_SCALE` (0.18215) before decoding. Output sides are multiples of 8; the default is 512.
+
+onnxruntime-web gives a float16 output as a `Float16Array` of values where the browser has one, and as `Uint16Array` half bits where it does not; `floatsOf` reads both, and every output goes through it.
 
 ### sdxl-turbo
 
-`generateXl(ort, sessions, tokenize, options)` runs SDXL-Turbo from the published SDXL description: both CLIP encoders on the same ids (the second padded with 0 after the end token), their penultimate hidden states joined to 2048 channels, the second encoder's pooled `text_embeds`, six `time_ids` (original size, crop top left, target size), the Euler loop on trailing timesteps, and the latent divided by 0.13025 before the VAE. `XL_IO` holds the default graph names (`hidden_states.11`, `hidden_states.31`, `text_embeds`) and dtypes; pass `xl: { io: "float16" }` for an export with fp16 inputs and outputs and `ids1` or `ids2: "int64"` for an encoder that takes int64 token ids, and `toHalf` and `fromHalf` convert at the graph edge. The `sdxl-turbo` record's form sets `pipeline: "sdxl"`, so `loadImagegen(hub, { id: "sdxl-turbo" })` adds the picker record, loads its four graphs and returns the same `ImageGenerator` as SD-Turbo.
+`generateXl(ort, sessions, tokenize, options)` runs SDXL-Turbo from the published SDXL description: both CLIP encoders on the same ids (the first padded with the end token and the second with 0, as the export's two tokenizer configs say), their penultimate hidden states joined to 2048 channels, the second encoder's pooled `text_embeds`, six `time_ids` (original size, crop top left, target size), the Euler loop on trailing timesteps, and the latent divided by 0.13025 before the VAE. `XL_IO` holds the default graph names (`hidden_states.11`, `hidden_states.31`, `text_embeds`) and dtypes; pass `xl: { io: "float16" }` for an export with fp16 inputs and outputs and `ids1` or `ids2: "int64"` for an encoder that takes int64 token ids, and `toHalf` and `fromHalf` convert at the graph edge. The `sdxl-turbo` record's form sets `pipeline: "sdxl"`, so `loadImagegen(hub, { id: "sdxl-turbo" })` adds the picker record, loads its four graphs and returns the same `ImageGenerator` as SD-Turbo.
 
 ```ts
 const gen = await loadImagegen(hub, { id: "sdxl-turbo" }); // four graphs, same interface
@@ -168,7 +170,8 @@ Sizes sum the Hugging Face file listing (no download). No weights ship in the pa
 
 | feature | needs | Chrome | Safari | Firefox | phone |
 |---|---|---|---|---|---|
-| SD-Turbo, SD 1.5 | WebGPU | yes (inferred) | unknown | unknown | usually cannot hold the weights (inferred) |
+| SD-Turbo, SDXL-Turbo | WebGPU | yes (inferred) | unknown | unknown | usually cannot hold the weights (inferred) |
+| SD 1.5 | a batch 2 fp16 path, not written | no | no | no | no |
 | WASM | none | no wasm path | no wasm path | no wasm path | no wasm path |
 | threads | none | not used | not used | not used | not used |
 
@@ -204,31 +207,30 @@ Changes are in the repository [CHANGELOG](../../CHANGELOG.md). Code is MIT ([LIC
 | 2026-11-24 | `test/hub.test.ts`: both forms, the load label, applyForm clamps and refusals, leading timesteps, the guidance mix against a hand computed latent, a load of sd-1.5 through the devices ort provider and a memory weight store with fake sessions, the stub mode, and a refusal when the graphs are missing | passes 8 tests; three fetches, graphs keyed by folder, 13 hub runs for 5 steps |
 
 | 2026-11-25 | `test/xl.test.ts`: half float round trip, the second tokenizer's zero padding, the joined 2048 style hidden state, pooled embeds and time ids on every UNet call, the 0.13025 VAE scale, fp16 edges and fp16 timestep, guidance on the negative, a missing output named, and `sdxl-turbo` loaded by id through the hub on fake sessions | passes 5 tests |
-| 2026-11-29 | the graph inputs and outputs of the four `webnn/sdxl-turbo` `*_q4f16.onnx` files, read from the last 3 MB of each over a range request (no weights run): text encoder `input_ids` int32 to `hidden_states.11` fp16; text encoder 2 `input_ids` int64 to `text_embeds` and `hidden_states.31` fp16; UNet `sample`, `timestep`, `encoder_hidden_states`, `text_embeds`, `time_ids` fp16 to `out_sample`; VAE `latent_sample` to `sample` fp16 | 17 of 18 matched; the second encoder's int64 ids did not, so `XL_IO` gained `ids1` and `ids2` and the record sets `ids2: "int64"` (measured) |
+| 2026-11-29 | the graph inputs and outputs of the four `webnn/sdxl-turbo` `*_q4f16.onnx` files, read from the end of each file over a range request (no weights run): text encoder `input_ids` int32 to `hidden_states.11` fp16; text encoder 2 `input_ids` int64 to `text_embeds` and `hidden_states.31` fp16; UNet `sample`, `timestep`, `encoder_hidden_states`, `text_embeds`, `time_ids` fp16 to `out_sample`; VAE `latent_sample` to `sample` fp16 | 13 inputs and outputs (measured); all 13 names matched and 12 dtypes; the second encoder's int64 ids did not, so `XL_IO` gained `ids1` and `ids2` and the record sets `ids2: "int64"` |
+| 2026-11-30 | the same read of `schmuell/sd-turbo-ort-web` at its pinned revision and of `microsoft/stable-diffusion-v1.5-webnn`, and both exports' tokenizer configs | SD-Turbo: the three folder paths exist, fp32 edges, int32 ids, int64 timestep, all as `generate` sends; its tokenizer pads with `!` (id 0), where `generate` padded with the end token, so its form now sets `pad: 0`. SD 1.5: the record's paths did not exist (its graphs are at the repo root) and its UNet is fixed at batch 2 with fp16 inputs, so the record names the root files and says it cannot run (measured). SDXL-Turbo: the first tokenizer pads with the end token and the second with `!`, as `generateXl` does (measured) |
+| 2026-11-30 | onnxruntime-common 1.27.0 source: a float16 output is a `Float16Array` of values where the browser has one; `floatsOf` decoded it a second time as half bits. Now it decodes only `Uint16Array`; `test/xl.test.ts` checks both forms with a stand in `Float16Array` | `npx vitest run packages/imagegen` passes 24 tests |
 
 ### Not verified by anything
 
-- SDXL-Turbo on the real `webnn/sdxl-turbo` export: the graph names and
-  dtypes are read from the files, but the pipeline has not run on the
-  weights, so image quality, the second tokenizer's pad id and the fp16
-  VAE's range are unchecked. The picker row says not run yet until a
-  browser run checks them.
-
-- SD-Turbo on real onnxruntime-web webgpu: graph names, image quality,
-  speed and memory.
-- The repo file paths in both records, which are inferred, and whether
-  `microsoft/stable-diffusion-v1.5-webnn` exists with those paths, takes
-  float32 inputs and runs on onnxruntime-web webgpu. SD 1.5 image quality
-  with this sampler.
+- SDXL-Turbo on the real `webnn/sdxl-turbo` export: the graph names,
+  dtypes and pad ids are read from the files, but the pipeline has not
+  run on the weights, so image quality and the fp16 VAE's range are
+  unchecked. The picker row says not run yet until a browser run checks
+  them.
+- SD-Turbo on real onnxruntime-web webgpu: its graphs are read, but no
+  image has been made on the weights, so image quality, speed and memory
+  are unknown.
+- SD 1.5: no batch 2 fp16 path is written, so it cannot run.
 - A wasm path: none is written.
 
 ## Size budget
 
 | file | gzip (measured) | ceiling |
 |---|---|---|
-| `dist/index.js` (main entry, imports external) | 8,273 bytes | 8,686 bytes |
-| `dist/single/index.iife.js` (single file build) | 7,985 bytes | 8,384 bytes |
+| `dist/index.js` (main entry, imports external) | 8,693 bytes | 9,127 bytes |
+| `dist/single/index.iife.js` (single file build) | 8,417 bytes | 8,837 bytes |
 
-Measured 2026-11-26 by `node tools/lint-packages.mjs` (gzip level 9) from the packed
+Measured 2026-11-30 by `node tools/lint-packages.mjs` (gzip level 9) from the packed
 tarball. Generated from `tools/size-budget.json`; CI fails when a file moves more than
 5 percent from its row.

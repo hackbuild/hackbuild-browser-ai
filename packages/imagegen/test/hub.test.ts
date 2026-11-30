@@ -26,6 +26,12 @@ describe("records and forms", () => {
     expect(turbo).toMatchObject({ steps: { min: 1, max: 4, default: 2 }, guidance: null, negative: false, sizes: [512], spacing: "trailing" });
     expect(sd15).toMatchObject({ steps: { min: 5, max: 40, default: 22 }, guidance: { default: 7.5 }, negative: true, spacing: "leading" });
     for (const r of IMAGEGEN_RECORDS) expect(r.licence.length).toBeGreaterThan(5);
+    // read from the exports on 2026-11-29: sd-turbo pads with 0; sd 1.5 keeps its graphs at the root and its unet at batch 2, so it cannot run on this pipeline
+    expect(turbo.pad).toBe(0);
+    expect(sd15.pad).toBeUndefined();
+    expect(IMAGEGEN_RECORDS[1]!.source.files!.map((f) => f.path)).toContain("sd-unet-v1.5-model-b2c4h64w64s77-float16-compute-and-inputs-layernorm.onnx");
+    expect(IMAGEGEN_RECORDS[1]!.unrunnable).toMatch(/batch of 2/);
+    expect(IMAGEGEN_RECORDS[0]!.unrunnable).toBeUndefined();
     expect(formOf({ ...IMAGEGEN_RECORDS[0]!, form: undefined } as never)).toBeNull();
   });
   test("the load button names the size and its source", () => {
@@ -34,7 +40,7 @@ describe("records and forms", () => {
   });
   test("applyForm fills defaults, clamps, and drops what the model does not take", () => {
     const [turbo, sd15] = IMAGEGEN_RECORDS.map((r) => r.form);
-    expect(applyForm(turbo!, { prompt: "x", steps: 9, guidance: 5, negative: "blur" })).toEqual({ prompt: "x", steps: 4, size: 512, spacing: "trailing" });
+    expect(applyForm(turbo!, { prompt: "x", steps: 9, guidance: 5, negative: "blur" })).toEqual({ prompt: "x", steps: 4, size: 512, spacing: "trailing", pad: 0 });
     expect(applyForm(sd15!, { prompt: "x", negative: "blur" })).toEqual({ prompt: "x", negative: "blur", steps: 22, size: 512, guidance: 7.5, spacing: "leading" });
     expect(() => applyForm(turbo!, { prompt: "x", size: 768 })).toThrow(FormError);
     expect(() => applyForm(turbo!, { prompt: "x", size: 768 })).toThrow("this model makes 512 pixel images, not 768.");
@@ -72,7 +78,9 @@ test("guidance runs the unet on prompt and negative and mixes the noise", async 
 
 describe("hub loader", () => {
   test("loads through the shared ort provider and weight store, keys graphs by folder, runs under hub.run", async () => {
-    const base = "https://huggingface.co/microsoft/stable-diffusion-v1.5-webnn/resolve/main/";
+    // an unpinned copy of the sd-turbo record, so fake bytes pass the store (the real repo is pinned with sha256s)
+    const copy = { ...IMAGEGEN_RECORDS[0]!, id: "turbo-folders", source: { ...IMAGEGEN_RECORDS[0]!.source, repo: "test/turbo-folders" } };
+    const base = "https://huggingface.co/test/turbo-folders/resolve/main/";
     const body: Record<string, string> = { [base + "text_encoder/model.onnx"]: "te", [base + "unet/model.onnx"]: "unet", [base + "vae_decoder/model.onnx"]: "vae" };
     const fetched: string[] = [];
     const f = async (url: string) => (fetched.push(url), body[url] === undefined ? new Response("missing", { status: 404 }) : new Response(body[url], { headers: { "content-length": String(body[url]!.length) } }));
@@ -80,35 +88,39 @@ describe("hub loader", () => {
     const stub = stubImagegenModel();
     const byName: Record<string, string> = { te: "text_encoder", unet: "unet", vae: "vae_decoder" };
     const opts: Record<string, unknown>[] = [];
+    const teFeeds: Record<string, T>[] = [];
     const ort: OrtModule = {
       env: { wasm: {} },
       Tensor: T as unknown as OrtModule["Tensor"],
       InferenceSession: {
         create: async (bytes, o) => {
           opts.push(o ?? {});
-          const s = stub.sessions[byName[new TextDecoder().decode(bytes)]!]!;
-          return { inputNames: [], outputNames: [], run: (feeds) => s.run(feeds) } as unknown as OrtSession;
+          const name = byName[new TextDecoder().decode(bytes)]!;
+          const s = stub.sessions[name]!;
+          return { inputNames: [], outputNames: [], run: (feeds) => (name === "text_encoder" && teFeeds.push(feeds as never), s.run(feeds)) } as unknown as OrtSession;
         },
       },
     };
-    const hub = createHub({ registry: createRegistry([]), env, onLicence: () => {} });
+    const hub = createHub({ registry: createRegistry([copy]), env, onLicence: () => {} });
     hub.provide("ort", ortProvider({ runtime: async () => ort, store }).factory);
     attachImagegen(hub);
     let runs = 0;
     const realRun = hub.run.bind(hub);
     hub.run = ((l, fn, o) => (runs++, realRun(l, fn, o))) as typeof hub.run;
-    const gen = await loadImagegen(hub, { id: "sd-1.5" });
-    expect(gen.form.negative).toBe(true);
+    const gen = await loadImagegen(hub, { id: "turbo-folders" });
+    expect(gen.form.negative).toBe(false);
     expect(fetched.sort()).toEqual(Object.keys(body).sort());
     expect(opts[0]!.freeDimensionOverrides).toMatchObject({ height: 64, sequence_length: 77 });
     const steps: string[] = [];
-    const img = await gen.generate(() => [1, 2], { prompt: "a brass ferrule", negative: "blur", steps: 5, seed: 7, onStep: (p) => steps.push(`${p.stage} ${p.step}`) });
+    const img = await gen.generate(() => [1, 49407], { prompt: "a brass ferrule", negative: "blur", steps: 5, seed: 7, onStep: (p) => steps.push(`${p.stage} ${p.step}`) });
     expect(img.width).toBe(512);
-    expect(steps).toEqual(["text 0", "denoise 1", "denoise 2", "denoise 3", "denoise 4", "denoise 5", "decode 5"]);
-    // two text encodes, two unet calls per step, one decode
-    expect(runs).toBe(2 + 2 * 5 + 1);
+    // the form clamps 5 steps to 4 and drops the negative: one text encode, one unet call per step, one decode
+    expect(steps).toEqual(["text 0", "denoise 1", "denoise 2", "denoise 3", "denoise 4", "decode 4"]);
+    expect(runs).toBe(1 + 4 + 1);
+    // the export's tokenizer pads with 0 after the end token
+    expect([...(teFeeds[0]!.input_ids!.data as Int32Array).slice(0, 4)]).toEqual([1, 49407, 0, 0]);
     gen.release();
-    expect(hub.status().find((s) => s.id === "sd-1.5")!.refs).toBe(0);
+    expect(hub.status().find((s) => s.id === "turbo-folders")!.refs).toBe(0);
   });
 
   test("stub mode serves a grey image with no weights", async () => {
