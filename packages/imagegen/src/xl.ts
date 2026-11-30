@@ -26,6 +26,9 @@ export interface XlIo {
   io: "float32" | "float16";
   /** UNet timestep dtype. */
   timestep: "int64" | "float32" | "float16";
+  /** Token id dtype of the first and second text encoder. */
+  ids1: "int32" | "int64";
+  ids2: "int32" | "int64";
   /** Hidden state output of the first encoder; the penultimate layer of 12. */
   hidden1: string;
   /** Hidden state output of the second encoder; the penultimate layer of 32. */
@@ -38,10 +41,12 @@ export interface XlIo {
   vaeScale: number;
 }
 
-/** SDXL defaults: fp32 edges, int64 timestep, `hidden_states.11`, `hidden_states.31`, `text_embeds`, pad 0, scale 0.13025. */
+/** SDXL defaults: fp32 edges, int64 timestep, int32 token ids, `hidden_states.11`, `hidden_states.31`, `text_embeds`, pad 0, scale 0.13025. */
 export const XL_IO: Readonly<XlIo> = {
   io: "float32",
   timestep: "int64",
+  ids1: "int32",
+  ids2: "int32",
   hidden1: "hidden_states.11",
   hidden2: "hidden_states.31",
   pooled: "text_embeds",
@@ -151,8 +156,10 @@ export async function generateXl(ort: OrtLike, s: XlSessions, tokenize: ClipToke
   let t = now();
   const encode = async (text: string) => {
     const ids = await tokenize(text.length ? text : " ");
-    const a = await run(() => s.textEncoder.run({ input_ids: new ort.Tensor("int32", padIds(ids), [1, 77]) }));
-    const b = await run(() => s.textEncoder2.run({ input_ids: new ort.Tensor("int32", padIds2(ids, io.pad2), [1, 77]) }));
+    const idsOf = (v: Int32Array, dtype: "int32" | "int64") =>
+      dtype === "int64" ? new ort.Tensor("int64", BigInt64Array.from(v, (x) => BigInt(x)), [1, 77]) : new ort.Tensor("int32", v, [1, 77]);
+    const a = await run(() => s.textEncoder.run({ input_ids: idsOf(padIds(ids), io.ids1) }));
+    const b = await run(() => s.textEncoder2.run({ input_ids: idsOf(padIds2(ids, io.pad2), io.ids2) }));
     const h1 = floatsOf(pick(a, io.hidden1, ["last_hidden_state"], "text encoder"));
     const h2 = floatsOf(pick(b, io.hidden2, ["last_hidden_state"], "text encoder 2"));
     const pooled = floatsOf(pick(b, io.pooled, ["pooler_output"], "text encoder 2"));

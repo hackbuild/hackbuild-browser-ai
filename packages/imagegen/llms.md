@@ -172,7 +172,7 @@ What the generate form shows for a model: step range, guidance, negative prompt,
 const IMAGEGEN_PICKER_RECORDS: ImagegenRecord[]
 ```
 
-Listed for pickers, not registered by attachImagegen, so routing by capability keeps SD-Turbo: SDXL-Turbo runs on `generateXl`, and the export's input and output names are inferred from its README and the SDXL description, not read from the graphs.
+Listed for pickers, not registered by attachImagegen, so routing by capability keeps SD-Turbo: SDXL-Turbo runs on `generateXl`.
 
 ```ts
 const IMAGEGEN_RECORDS: ImagegenRecord[]
@@ -328,12 +328,14 @@ The latent scale of the Stable Diffusion VAE; the final latent is divided by it 
 const XL_IO: Readonly<XlIo>
 ```
 
-SDXL defaults: fp32 edges, int64 timestep, `hidden_states.11`, `hidden_states.31`, `text_embeds`, pad 0, scale 0.13025.
+SDXL defaults: fp32 edges, int64 timestep, int32 token ids, `hidden_states.11`, `hidden_states.31`, `text_embeds`, pad 0, scale 0.13025.
 
 ```ts
 interface XlIo {
   hidden1: string;
   hidden2: string;
+  ids1: "int64" | "int32";
+  ids2: "int64" | "int32";
   io: "float32" | "float16";
   pad2: number;
   pooled: string;

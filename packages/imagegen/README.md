@@ -121,7 +121,7 @@ The text encoder maps `input_ids` to `last_hidden_state`; the UNet maps `sample`
 
 ### sdxl-turbo
 
-`generateXl(ort, sessions, tokenize, options)` runs SDXL-Turbo from the published SDXL description: both CLIP encoders on the same ids (the second padded with 0 after the end token), their penultimate hidden states joined to 2048 channels, the second encoder's pooled `text_embeds`, six `time_ids` (original size, crop top left, target size), the Euler loop on trailing timesteps, and the latent divided by 0.13025 before the VAE. `XL_IO` holds the default graph names (`hidden_states.11`, `hidden_states.31`, `text_embeds`) and dtypes; pass `xl: { io: "float16" }` for an export with fp16 inputs and outputs, and `toHalf` and `fromHalf` convert at the graph edge. The `sdxl-turbo` record's form sets `pipeline: "sdxl"`, so `loadImagegen(hub, { id: "sdxl-turbo" })` adds the picker record, loads its four graphs and returns the same `ImageGenerator` as SD-Turbo.
+`generateXl(ort, sessions, tokenize, options)` runs SDXL-Turbo from the published SDXL description: both CLIP encoders on the same ids (the second padded with 0 after the end token), their penultimate hidden states joined to 2048 channels, the second encoder's pooled `text_embeds`, six `time_ids` (original size, crop top left, target size), the Euler loop on trailing timesteps, and the latent divided by 0.13025 before the VAE. `XL_IO` holds the default graph names (`hidden_states.11`, `hidden_states.31`, `text_embeds`) and dtypes; pass `xl: { io: "float16" }` for an export with fp16 inputs and outputs and `ids1` or `ids2: "int64"` for an encoder that takes int64 token ids, and `toHalf` and `fromHalf` convert at the graph edge. The `sdxl-turbo` record's form sets `pipeline: "sdxl"`, so `loadImagegen(hub, { id: "sdxl-turbo" })` adds the picker record, loads its four graphs and returns the same `ImageGenerator` as SD-Turbo.
 
 ```ts
 const gen = await loadImagegen(hub, { id: "sdxl-turbo" }); // four graphs, same interface
@@ -204,14 +204,15 @@ Changes are in the repository [CHANGELOG](../../CHANGELOG.md). Code is MIT ([LIC
 | 2026-11-24 | `test/hub.test.ts`: both forms, the load label, applyForm clamps and refusals, leading timesteps, the guidance mix against a hand computed latent, a load of sd-1.5 through the devices ort provider and a memory weight store with fake sessions, the stub mode, and a refusal when the graphs are missing | passes 8 tests; three fetches, graphs keyed by folder, 13 hub runs for 5 steps |
 
 | 2026-11-25 | `test/xl.test.ts`: half float round trip, the second tokenizer's zero padding, the joined 2048 style hidden state, pooled embeds and time ids on every UNet call, the 0.13025 VAE scale, fp16 edges and fp16 timestep, guidance on the negative, a missing output named, and `sdxl-turbo` loaded by id through the hub on fake sessions | passes 5 tests |
+| 2026-11-29 | the graph inputs and outputs of the four `webnn/sdxl-turbo` `*_q4f16.onnx` files, read from the last 3 MB of each over a range request (no weights run): text encoder `input_ids` int32 to `hidden_states.11` fp16; text encoder 2 `input_ids` int64 to `text_embeds` and `hidden_states.31` fp16; UNet `sample`, `timestep`, `encoder_hidden_states`, `text_embeds`, `time_ids` fp16 to `out_sample`; VAE `latent_sample` to `sample` fp16 | 17 of 18 matched; the second encoder's int64 ids did not, so `XL_IO` gained `ids1` and `ids2` and the record sets `ids2: "int64"` (measured) |
 
 ### Not verified by anything
 
-- SDXL-Turbo on the real `webnn/sdxl-turbo` export: the graph names
-  (`hidden_states.11`, `hidden_states.31`, `text_embeds`), the fp16
-  timestep and int32 ids are inferred from its README and the SDXL
-  description, not read from the graphs. The picker row says not run yet
-  until a browser run checks them.
+- SDXL-Turbo on the real `webnn/sdxl-turbo` export: the graph names and
+  dtypes are read from the files, but the pipeline has not run on the
+  weights, so image quality, the second tokenizer's pad id and the fp16
+  VAE's range are unchecked. The picker row says not run yet until a
+  browser run checks them.
 
 - SD-Turbo on real onnxruntime-web webgpu: graph names, image quality,
   speed and memory.

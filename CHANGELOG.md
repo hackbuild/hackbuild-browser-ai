@@ -4,6 +4,14 @@ Versions follow semver per package; each package is published to npm under @hack
 
 ## 0.1.0 (unreleased)
 
+### SDXL-Turbo graph names, 2026-11-29
+
+- imagegen 0.2.1 to 0.2.2: the four `webnn/sdxl-turbo` graphs were read
+  (measured); the second text encoder takes int64 `input_ids`, so
+  `XL_IO` gained `ids1` and `ids2` (default int32) and the record sets
+  `ids2: "int64"`. ai-views 0.1.11 moves its imagegen pin with it, and ai-elements 0.2.6
+  its ai-views pin.
+
 ### Explorer libraries, 2026-11-25
 
 - models 0.2.1 to 0.2.2: `phi-4-mini-reasoning-gguf`, Phi-4 mini

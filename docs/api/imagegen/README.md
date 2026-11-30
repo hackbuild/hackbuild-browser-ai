@@ -269,6 +269,8 @@ Input and output names and dtypes of an SDXL export; [XL\_IO](#xl_io) holds the 
 | ------ | ------ | ------ |
 | <a id="property-hidden1"></a> `hidden1` | `string` | Hidden state output of the first encoder; the penultimate layer of 12. |
 | <a id="property-hidden2"></a> `hidden2` | `string` | Hidden state output of the second encoder; the penultimate layer of 32. |
+| <a id="property-ids1"></a> `ids1` | `"int64"` \| `"int32"` | Token id dtype of the first and second text encoder. |
+| <a id="property-ids2"></a> `ids2` | `"int64"` \| `"int32"` | - |
 | <a id="property-io"></a> `io` | `"float32"` \| `"float16"` | Float tensor dtype at every graph edge. |
 | <a id="property-pad2"></a> `pad2` | `number` | Token id the second tokenizer pads with after the end token: 0, the exclamation mark token. |
 | <a id="property-pooled"></a> `pooled` | `string` | Pooled projection output of the second encoder. |
@@ -380,9 +382,10 @@ const IMAGEGEN_PICKER_RECORDS: ImagegenRecord[];
 ```
 
 Listed for pickers, not registered by attachImagegen, so routing by
-capability keeps SD-Turbo: SDXL-Turbo runs on `generateXl`, and the
-export's input and output names are inferred from its README and the
-SDXL description, not read from the graphs. `loadImagegen(hub, { id:
+capability keeps SD-Turbo: SDXL-Turbo runs on `generateXl`. The
+export's input and output names and dtypes were read from the end of
+each onnx file (2026-11-29, measured); the pipeline has not run on the
+real weights. `loadImagegen(hub, { id:
 "sdxl-turbo" })` adds it and loads it.
 
 ***
@@ -413,7 +416,7 @@ The latent scale of the Stable Diffusion VAE; the final latent is divided by it 
 const XL_IO: Readonly<XlIo>;
 ```
 
-SDXL defaults: fp32 edges, int64 timestep, `hidden_states.11`, `hidden_states.31`, `text_embeds`, pad 0, scale 0.13025.
+SDXL defaults: fp32 edges, int64 timestep, int32 token ids, `hidden_states.11`, `hidden_states.31`, `text_embeds`, pad 0, scale 0.13025.
 
 ## Functions
 

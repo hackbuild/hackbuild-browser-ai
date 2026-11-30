@@ -92,6 +92,10 @@ describe("sdxl-turbo pipeline", () => {
     const img = await gen.generate(() => [49406, 49407], { prompt: "x" });
     expect(img.width).toBe(512);
     expect(feeds.unet![0]!.sample!.type).toBe("float16");
+    // the export's own dtypes, read from its graphs on 2026-11-29: int32 ids into the first encoder, int64 into the second
+    expect(feeds.te1![0]!.input_ids!.type).toBe("int32");
+    expect(feeds.te2![0]!.input_ids!.type).toBe("int64");
+    expect([...(feeds.te2![0]!.input_ids!.data as BigInt64Array).slice(0, 3)]).toEqual([49406n, 49407n, 0n]);
     gen.release();
   });
 });

@@ -131,9 +131,10 @@ export function loadLabel(rec: ModelRecord): string {
 
 /**
  * Listed for pickers, not registered by attachImagegen, so routing by
- * capability keeps SD-Turbo: SDXL-Turbo runs on `generateXl`, and the
- * export's input and output names are inferred from its README and the
- * SDXL description, not read from the graphs. `loadImagegen(hub, { id:
+ * capability keeps SD-Turbo: SDXL-Turbo runs on `generateXl`. The
+ * export's input and output names and dtypes were read from the end of
+ * each onnx file (2026-11-29, measured); the pipeline has not run on the
+ * real weights. `loadImagegen(hub, { id:
  * "sdxl-turbo" })` adds it and loads it.
  */
 export const IMAGEGEN_PICKER_RECORDS: ImagegenRecord[] = [
@@ -142,7 +143,7 @@ export const IMAGEGEN_PICKER_RECORDS: ImagegenRecord[] = [
     label: "sdxl-turbo 512",
     speed: "steady",
     verdict: "not run yet",
-    unrunnable: "not run yet. the sdxl pipeline is written; the export's graph names and fp16 io are inferred and unchecked.",
+    unrunnable: "not run yet. the graph names and dtypes are read from the export's files (measured); the pipeline has not run on them.",
     group: "good",
     provides: ["imagegen"],
     provider: "ort",
@@ -166,7 +167,7 @@ export const IMAGEGEN_PICKER_RECORDS: ImagegenRecord[] = [
     runtime: "onnxruntime-web@1.27.0",
     notes: [
       "two text encoders, pooled embeddings and time ids, on generateXl",
-      "fp16 inputs and outputs per the export's README (--force_fp16_inputs); timestep dtype and hidden state names inferred",
+      "fp16 edges and a float16 timestep; input_ids int32 for the first encoder and int64 for the second (measured from the graphs)",
       "the highest quality of the three image models",
     ],
     form: {
@@ -179,7 +180,7 @@ export const IMAGEGEN_PICKER_RECORDS: ImagegenRecord[] = [
       tokenizer: "Xenova/clip-vit-base-patch16",
       graphs: { textEncoder: "text_encoder_model_q4f16", textEncoder2: "text_encoder_2_model_q4f16", unet: "unet_model_q4f16", vaeDecoder: "vae_decoder_model_q4f16" },
       pipeline: "sdxl",
-      xl: { io: "float16", timestep: "float16" },
+      xl: { io: "float16", timestep: "float16", ids2: "int64" },
     },
   },
 ];
