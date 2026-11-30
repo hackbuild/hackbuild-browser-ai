@@ -117,22 +117,40 @@ for (const d of chain.lastDrops) inspector.push(dropLine(d), d.raw);
 
 `chain.log` keeps the last 50 drops for the mind tab; each drop carries the tier it left, the tier that took over, the tries spent and the last raw reply.
 
+### mcp servers and web search
+
+`connectMcp(url, { headers })` speaks the Streamable HTTP transport of the Model Context Protocol, written from its specification: it initializes, keeps the `Mcp-Session-Id` the server hands out, names the agreed protocol version on later requests, reads answers as JSON or as server sent events, and lists the server's tools page by page. Each listed tool comes back as an agent tool whose positional arguments map onto the tool's input schema in property order, cast to each property's type; a result the server marks as an error throws `ToolError`, and a long result is cut to `maxChars`. A page reaches a server only when the server allows its origin (CORS) and exposes `Mcp-Session-Id`.
+
+`webSearchTool({ key })` is a `web_search` tool on the Tavily search API. The request goes from the page straight to api.tavily.com with the key as a bearer; `maskKey` shows a key as its first and last 4 characters.
+
+Both live behind subpaths, so the main entry stays the same size.
+
+```ts
+import { connectMcp } from "@hackbuild/agent/mcp";
+import { webSearchTool } from "@hackbuild/agent/search";
+
+const mcp = await connectMcp("http://127.0.0.1:7428/mcp");
+const agent = createAgent({ tools: [...mcp.tools, webSearchTool({ key: () => keyField.value })], brain, soul });
+```
+
 ## API overview
 
 | export | what it does |
 |---|---|
-| [`createAgent`](../../docs/api/agent/README.md#createagent) | make an agent from tools, a brain, a soul and options |
-| [`Agent`](../../docs/api/agent/README.md#agent) | runs turns with `handle`, stops one with `cancel`, counts `cost` |
-| [`ToolError`](../../docs/api/agent/README.md#toolerror) | a tool failure the model reads verbatim |
-| [`Reflex`](../../docs/api/agent/README.md#reflex) | regex rules that map clauses to steps with no model |
-| [`Goals`](../../docs/api/agent/README.md#goals) | persistent goals with planners, skip lists and reports |
-| [`storageSink`](../../docs/api/agent/README.md#storagesink) | keep goals in localStorage or any string store |
-| [`createPlannerChain`](../../docs/api/agent/README.md#createplannerchain) | model, scripted, then reflex planning with a drop log |
-| [`dropLine`](../../docs/api/agent/README.md#dropline) | one line saying why a tier dropped |
-| [`parsePlan`](../../docs/api/agent/README.md#parseplan) | read a model reply into a plan, tolerating drift |
-| [`planSchema`](../../docs/api/agent/README.md#planschema) | the JSON Schema of the turn contract |
-| [`PlanCache`](../../docs/api/agent/README.md#plancache) | plans that worked, by normalized request |
-| [`createRegistry`](../../docs/api/agent/README.md#createregistry) | tools by name with prompt lines, checks and a runner |
+| [`createAgent`](../../docs/api/agent/index.md#createagent) | make an agent from tools, a brain, a soul and options |
+| [`Agent`](../../docs/api/agent/index.md#agent) | runs turns with `handle`, stops one with `cancel`, counts `cost` |
+| [`ToolError`](../../docs/api/agent/index.md#toolerror) | a tool failure the model reads verbatim |
+| [`Reflex`](../../docs/api/agent/index.md#reflex) | regex rules that map clauses to steps with no model |
+| [`Goals`](../../docs/api/agent/index.md#goals) | persistent goals with planners, skip lists and reports |
+| [`storageSink`](../../docs/api/agent/index.md#storagesink) | keep goals in localStorage or any string store |
+| [`createPlannerChain`](../../docs/api/agent/index.md#createplannerchain) | model, scripted, then reflex planning with a drop log |
+| [`dropLine`](../../docs/api/agent/index.md#dropline) | one line saying why a tier dropped |
+| [`parsePlan`](../../docs/api/agent/index.md#parseplan) | read a model reply into a plan, tolerating drift |
+| [`planSchema`](../../docs/api/agent/index.md#planschema) | the JSON Schema of the turn contract |
+| [`PlanCache`](../../docs/api/agent/index.md#plancache) | plans that worked, by normalized request |
+| [`createRegistry`](../../docs/api/agent/index.md#createregistry) | tools by name with prompt lines, checks and a runner |
+| [`connectMcp`](../../docs/api/agent/mcp.md#connectmcp) (`@hackbuild/agent/mcp`) | connect to an MCP server over Streamable HTTP and get its tools as agent tools |
+| [`webSearchTool`](../../docs/api/agent/search.md#websearchtool) (`@hackbuild/agent/search`) | a web search tool on the Tavily API, the key kept in the page |
 
 The full reference is in [docs/api/agent](../../docs/api/agent/README.md).
 
@@ -182,6 +200,7 @@ Changes are in the repository [CHANGELOG](../../CHANGELOG.md). Code is MIT ([LIC
 |---|---|---|
 | 2026-11-22 | `npx vitest run packages/agent` in Node 22.18.0 with scripted chat engines and fake tools: the contract and drifted shapes, say streaming across chunks with escapes, schema refusal falling back to free text, each escalation rule, the garbage guard, the plan cache and eviction, memory in and out, the context budget, reflex only turns, a tidy goal by planner with a skip list, persistence and a single report, blocking after 7 tries, idle picks | passes, 23 tests |
 | 2026-11-24 | `npx vitest run packages/agent`; the planner chain with scripted engines: a valid model plan, three invalid replies stepping down to scripted, reflexes taking over with the absent tier recorded, an error, loading, no brain, nothing left, and a plan function as a tier | passes, 31 tests |
+| 2026-11-30 | `test/mcp.test.ts` with a fake Streamable HTTP server and a fake fetch: initialize, session id and protocol header, JSON and event stream answers, tools/list pages, typed arguments, an error result as ToolError, an unreachable server; web search with the bearer key, its answer and results, a missing and a refused key; and a CORS preflight to api.tavily.com allowing authorization from another origin | passes, 39 tests; the preflight answered 200 with allow origin * (measured) |
 
 ### Not verified by anything
 
@@ -193,6 +212,8 @@ Changes are in the repository [CHANGELOG](../../CHANGELOG.md). Code is MIT ([LIC
   json_schema endpoints; `prefixItems` support differs between them.
 - Hints mode helping small models: not measured.
 - Time to first spoken word with `onSay` against a real voice.
+- `connectMcp` against a real MCP server, and `webSearchTool` with a real
+  Tavily key: both only against fakes.
 
 ## Size budget
 

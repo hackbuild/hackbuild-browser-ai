@@ -1,6 +1,6 @@
 {
   "name": "@hackbuild/agent",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "An agent turn for small in-tab models: perceive, recall, decide, act, reflect; a tool loop with forced JSON, guards and a reflex fallback brain, persistent goals with dry planners, budgeted context and a plan cache.",
   "type": "module",
   "license": "MIT",
@@ -18,6 +18,14 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
+    },
+    "./mcp": {
+      "types": "./dist/mcp.d.ts",
+      "import": "./dist/mcp.js"
+    },
+    "./search": {
+      "types": "./dist/search.d.ts",
+      "import": "./dist/search.js"
     }
   },
   "files": [

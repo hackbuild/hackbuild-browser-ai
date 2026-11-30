@@ -4,6 +4,12 @@ Versions follow semver per package; each package is published to npm under @hack
 
 ## 0.1.0 (unreleased)
 
+### Agent tools from MCP servers and the web, 2026-11-30
+
+- agent 0.1.4 to 0.1.5: `connectMcp` (Streamable HTTP MCP client, its
+  tools as agent tools) and `webSearchTool` (Tavily, the key kept in the
+  page, `maskKey`). Tested against fakes only.
+
 ### SDXL-Turbo runs, 2026-11-30
 
 - imagegen 0.2.3 to 0.2.4: SDXL-Turbo made a picture on its real weights

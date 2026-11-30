@@ -1193,6 +1193,115 @@ type Why = "heard" | "goal" | "free" | "report"
 
 Why a turn runs: something was heard, a goal is active, a free tick, or a goal report.
 
+### @hackbuild/agent/mcp
+
+```ts
+function argsFor(info: McpToolInfo, args: readonly string[]): Record<string, unknown>
+```
+
+Positional string arguments onto an input schema, each cast to its property's type.
+
+```ts
+function connectMcp(url: string, o?: McpOptions): Promise<McpConnection>
+```
+
+Connects to an MCP server over Streamable HTTP and lists its tools.
+
+```ts
+const MCP_PROTOCOL: "2025-06-18"
+```
+
+The protocol version this client asks for; the server may answer with another it supports.
+
+```ts
+interface McpConnection {
+  readonly listed: McpToolInfo[];
+  readonly protocol: string;
+  readonly server: { name: string; version: string };
+  readonly tools: Tool[];
+  readonly url: string;
+  call(name: string, args: Record<string, unknown>, signal?: AbortSignal): Promise<string>;
+  close(): Promise<void>;
+}
+```
+
+A live connection: the server's name, the agreed protocol, its tools as agent tools, a direct call and close.
+
+```ts
+class McpError extends Error {
+  constructor(message: string, code?: number | null);
+  readonly code: number | null;
+}
+```
+
+An MCP request the server refused or could not answer, with the JSON-RPC code when there is one.
+
+```ts
+interface McpOptions {
+  client?: { name: string; version: string };
+  fetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+  headers?: Record<string, string>;
+  maxChars?: number;
+  signal?: AbortSignal;
+}
+```
+
+Options for connectMcp.
+
+```ts
+interface McpToolInfo {
+  description?: string;
+  inputSchema?: { properties?: Record<string, { description?: string; type?: string }>; required?: string[]; type?: string };
+  name: string;
+}
+```
+
+One tool as the server lists it.
+
+```ts
+function resultText(result: unknown, maxChars?: number): { isError: boolean; text: string }
+```
+
+A tool result's content as text: text parts joined, other parts named.
+
+```ts
+function sseMessages(body: string): RpcMessage[]
+```
+
+The JSON-RPC messages in a server sent events body: each event's data lines joined.
+
+### @hackbuild/agent/search
+
+```ts
+function maskKey(key: string): string
+```
+
+A key shown as its first 4 and last 4 characters.
+
+```ts
+const TAVILY_URL: "https://api.tavily.com/search"
+```
+
+The Tavily search endpoint.
+
+```ts
+interface WebSearchOptions {
+  fetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+  key: string | () => string;
+  maxChars?: number;
+  maxResults?: number;
+  name?: string;
+}
+```
+
+Options for webSearchTool.
+
+```ts
+function webSearchTool(o: WebSearchOptions): Tool
+```
+
+A tool that searches the web for current information through Tavily.
+
 ## Examples
 
 ### quick start
@@ -1236,6 +1345,16 @@ const r = await chain.plan({ text: heard, messages });
 if (r) await run(r.plan.do);
 for (const d of chain.lastDrops) inspector.push(dropLine(d), d.raw);
 // "the brain returned no valid plan three times. reflexes took over."
+```
+
+### from the concepts
+
+```ts
+import { connectMcp } from "@hackbuild/agent/mcp";
+import { webSearchTool } from "@hackbuild/agent/search";
+
+const mcp = await connectMcp("http://127.0.0.1:7428/mcp");
+const agent = createAgent({ tools: [...mcp.tools, webSearchTool({ key: () => keyField.value })], brain, soul });
 ```
 
 ## Mistakes to avoid
