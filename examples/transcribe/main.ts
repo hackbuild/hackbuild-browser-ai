@@ -71,7 +71,10 @@ async function run(pcm16k: Float32Array, model: string, which: "gpu" | "cpu"): P
   pick.choose(model);
   await pick.load(model).catch(() => undefined);
   if (pick.snapshot().row?.state !== "loaded") throw new Error(pick.error(model) ?? "the model did not load");
-  const rung = String(pick.result(model));
+  // the rung of the hub this run transcribes on; the pick's row loads once, through the device the select named then
+  const l = await h.use({ id: model });
+  const rung = `${l.rung.device} ${JSON.stringify(l.rung.dtype ?? "")}`;
+  h.release(l);
   const loadMs = performance.now() - t;
   const t2 = performance.now();
   const tr = await transcribe(h, dsp, pcm16k, { model, language: "en" });
@@ -144,16 +147,19 @@ if (auto) {
     for (const which of ["cpu", "gpu"] as const) {
       const x = await run(pcm, "whisper-base.en", which);
       const w = wer(SENTENCE, x.text);
-      n[`whisper-base.en ${which === "cpu" ? "wasm" : "webgpu"} rung`] = x.rung;
-      n[`whisper-base.en ${x.rung.split(" ")[0]} load ms (measured)`] = Math.round(x.loadMs);
-      n[`whisper-base.en ${x.rung.split(" ")[0]} transcribe ms (measured)`] = Math.round(x.ms);
-      n[`whisper-base.en ${x.rung.split(" ")[0]} realtime factor (measured)`] = Math.round(x.rtf * 1000) / 1000;
-      n[`whisper-base.en ${x.rung.split(" ")[0]} word error rate (computed)`] = Math.round(w * 1000) / 1000;
-      n[`whisper-base.en ${x.rung.split(" ")[0]} text`] = x.text;
+      // keyed by the leg asked for, so the two legs never share a key; the rung says where each ran
+      const leg = which === "cpu" ? "wasm" : "webgpu";
+      n[`whisper-base.en ${leg} rung`] = x.rung;
+      n[`whisper-base.en ${leg} load ms (measured)`] = Math.round(x.loadMs);
+      n[`whisper-base.en ${leg} transcribe ms (measured)`] = Math.round(x.ms);
+      n[`whisper-base.en ${leg} realtime factor (measured)`] = Math.round(x.rtf * 1000) / 1000;
+      n[`whisper-base.en ${leg} word error rate (computed)`] = Math.round(w * 1000) / 1000;
+      n[`whisper-base.en ${leg} text`] = x.text;
     }
     const ws = Object.entries(n).filter(([k]) => k.includes("word error rate")).map(([, v]) => Number(v));
-    const ok = ws.length === 2 && ws.every((w) => w <= 0.15);
-    check(r, "transcribe: whisper-base.en round trip on kokoro speech, wasm and webgpu", ok ? "pass" : "fail", `word error rates ${ws.join(", ")}`);
+    const onWasm = String(n["whisper-base.en wasm rung"]).startsWith("wasm");
+    const ok = ws.length === 2 && ws.every((w) => w <= 0.15) && onWasm;
+    check(r, "transcribe: whisper-base.en round trip on kokoro speech, wasm and webgpu", ok ? "pass" : "fail", `word error rates ${ws.join(", ")}${onWasm ? "" : `; the wasm leg ran on ${n["whisper-base.en wasm rung"]}`}`);
   } catch (e) {
     check(r, "transcribe: whisper-base.en round trip on kokoro speech, wasm and webgpu", "fail", (e as Error).message.slice(0, 300));
   }
