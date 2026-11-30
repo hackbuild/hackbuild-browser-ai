@@ -4,6 +4,15 @@ Versions follow semver per package; each package is published to npm under @hack
 
 ## 0.1.0 (unreleased)
 
+### Review cleanups, 2026-11-30
+
+- ai-views 0.1.15: imports the split left unused are gone (one was a
+  value import that stayed in the build) and so is an unused element
+  lookup in the mask studio; ai-elements 0.2.10 moves its pin. weights
+  drops an unused type import; its build is byte for byte 0.1.4, so it
+  is not released again. The transcribe example's check keys each leg
+  by the device asked for and reads the rung of the hub it ran on.
+
 ### One file per concern, 2026-11-30
 
 - weights 0.1.4: the resumable range download leaves the store for

@@ -9,7 +9,7 @@
 import { cacheBackend, idbBackend, memoryBackend, opfsBackend, type Backend, type BackendName, type Meta } from "./backends.js";
 import { Sha256 } from "./sha256.js";
 import { assemble, download as fetchParts, type Downloader } from "./download.js";
-import { WeightError, type DownloadRow, type Estimate, type GetOptions, type LocksLike, type Progress, type StoreOptions, type WeightRef, type WeightStore } from "./types.js";
+import { WeightError, type DownloadRow, type Estimate, type GetOptions, type LocksLike, type Progress, type StoreOptions, type WeightStore } from "./types.js";
 
 export { WeightError, type WeightRef, type Progress, type GetOptions, type StoreOptions, type Estimate, type WeightStore, type DownloadRow, type LocksLike } from "./types.js";
 

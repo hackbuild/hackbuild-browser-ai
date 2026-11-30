@@ -13,8 +13,8 @@
  * one.
  */
 
-import { INSTANCE_COLOURS, MASK_TOOLS, invertMask, maskEditor, maskRgba, type MaskEditorHandle, type MaskEditorState, type MaskMode, type MaskOutput, type MaskPixels, type MaskTool } from "@virgilvox/hackbuild-ui/vanilla";
-import { download, esc, listeners, type Mounted, show } from "./dom.js";
+import { INSTANCE_COLOURS, MASK_TOOLS, invertMask, maskEditor, maskRgba, type MaskEditorHandle, type MaskEditorState, type MaskPixels } from "@virgilvox/hackbuild-ui/vanilla";
+import { download, esc, listeners, show } from "./dom.js";
 import { pngOf, pixelsOf, thumbOf } from "./mask-pixels.js";
 import { maskOverlay } from "./mask-overlay.js";
 import { pinchZoom, studioKeys } from "./mask-input.js";
@@ -42,7 +42,6 @@ export function mountMaskStudio(host: HTMLElement, o: MaskStudioOptions = {}): M
   const empty = host.querySelector<HTMLElement>("[data-empty]")!;
   const studio = host.querySelector<HTMLElement>("[data-studio]")!;
   const well = host.querySelector<HTMLElement>(".hb-mask-well")!;
-  const frame = host.querySelector<HTMLElement>(".hb-mask-frame")!;
   const canvas = host.querySelector<HTMLCanvasElement>(".hb-mask-canvas")!;
   const over = host.querySelector<HTMLCanvasElement>("[data-over]")!;
   const hint = host.querySelector<HTMLElement>(".hb-mask-hint")!;

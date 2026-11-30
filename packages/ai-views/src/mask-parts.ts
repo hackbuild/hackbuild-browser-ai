@@ -5,7 +5,7 @@
  */
 
 import { MASK_TOOLS, strokeIcon, type MaskMode, type MaskOutput } from "@virgilvox/hackbuild-ui/vanilla";
-import { ICON, download, esc, listeners, type Mounted, show } from "./dom.js";
+import { ICON, download, esc, listeners, type Mounted } from "./dom.js";
 import type { MaskStudio, StudioState, StudioTool, StudioView } from "./mask-types.js";
 
 /** The tool rail of a studio: point (when a click model is set), wand, brush, lasso, and segment everything (when that model is set). */
