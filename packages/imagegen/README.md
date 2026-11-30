@@ -2,7 +2,7 @@
 
 Generate an image from a prompt in your tab with SD-Turbo, SD 1.5 or SDXL-Turbo on onnxruntime-web WebGPU, seeded so the same seed gives the same start.
 
-[![npm](https://img.shields.io/npm/v/@hackbuild/imagegen)](https://www.npmjs.com/package/@hackbuild/imagegen) [![licence MIT](https://img.shields.io/badge/licence-MIT-blue)](../../LICENSE) ![gzip 8.7 kB measured](https://img.shields.io/badge/gzip-8.7%20kB-blue) ![types included](https://img.shields.io/badge/types-included-blue)
+[![npm](https://img.shields.io/npm/v/@hackbuild/imagegen)](https://www.npmjs.com/package/@hackbuild/imagegen) [![licence MIT](https://img.shields.io/badge/licence-MIT-blue)](../../LICENSE) ![gzip 8.8 kB measured](https://img.shields.io/badge/gzip-8.8%20kB-blue) ![types included](https://img.shields.io/badge/types-included-blue)
 
 Browser status: no model run of this package has been verified in a real browser yet.
 
@@ -226,8 +226,8 @@ Changes are in the repository [CHANGELOG](../../CHANGELOG.md). Code is MIT ([LIC
 
 | file | gzip (measured) | ceiling |
 |---|---|---|
-| `dist/index.js` (main entry, imports external) | 8,693 bytes | 9,127 bytes |
-| `dist/single/index.iife.js` (single file build) | 8,417 bytes | 8,837 bytes |
+| `dist/index.js` (main entry, imports external) | 8,767 bytes | 9,205 bytes |
+| `dist/single/index.iife.js` (single file build) | 8,491 bytes | 8,915 bytes |
 
 Measured 2026-11-30 by `node tools/lint-packages.mjs` (gzip level 9) from the packed
 tarball. Generated from `tools/size-budget.json`; CI fails when a file moves more than

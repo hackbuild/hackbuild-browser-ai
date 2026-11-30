@@ -1,6 +1,6 @@
 {
   "name": "@hackbuild/listen",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "description": "Speech in for a talking character: a VAD state machine with Silero and energy sources, a transcribe adapter, and barge in by a threshold swap while the character speaks.",
   "type": "module",
   "license": "MIT",
@@ -34,6 +34,6 @@
   },
   "dependencies": {
     "@hackbuild/models": "0.2.3",
-    "@hackbuild/transcribe": "0.1.4"
+    "@hackbuild/transcribe": "0.1.5"
   }
 }

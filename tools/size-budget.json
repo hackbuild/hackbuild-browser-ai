@@ -13,7 +13,7 @@
     },
     "@hackbuild/ai-elements": {
       "main: dist/index.js bundled": 582,
-      "dist/single/index.iife.js": 93232
+      "dist/single/index.iife.js": 93903
     },
     "@hackbuild/ai-env": {
       "main: dist/index.js bundled": 6442,
@@ -52,8 +52,8 @@
       "dist/single/index.iife.js": 34020
     },
     "@hackbuild/imagegen": {
-      "main: dist/index.js bundled": 8693,
-      "dist/single/index.iife.js": 8417
+      "main: dist/index.js bundled": 8767,
+      "dist/single/index.iife.js": 8491
     },
     "@hackbuild/listen": {
       "main: dist/index.js bundled": 7258,
@@ -97,8 +97,8 @@
       "dist/single/index.iife.js": 60091
     },
     "@hackbuild/weights": {
-      "main: dist/index.js bundled": 9741,
-      "dist/single/index.iife.js": 9666
+      "main: dist/index.js bundled": 9984,
+      "dist/single/index.iife.js": 9638
     },
     "@hackbuild/converse": {
       "main: dist/index.js bundled": 5840,
@@ -106,7 +106,7 @@
     },
     "@hackbuild/ai-views": {
       "main: dist/index.js bundled": 21601,
-      "dist/single/elements.iife.js": 100338
+      "dist/single/elements.iife.js": 100802
     }
   }
 }

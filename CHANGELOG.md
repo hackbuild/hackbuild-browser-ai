@@ -4,6 +4,15 @@ Versions follow semver per package; each package is published to npm under @hack
 
 ## 0.1.0 (unreleased)
 
+### One file per concern, 2026-11-30
+
+- weights 0.1.4: the resumable range download leaves the store for
+  `download.ts`, and the contract for `types.ts`. ai-views 0.1.14: the mask
+  studio's types, pixel helpers, overlay paint, pinch and keys, and the
+  rail, verb row and rack mounts each get a file. The public exports are
+  the same. devices, embed, stems, transcribe, vision, listen and
+  ai-elements move their pins.
+
 ### Agent tools from MCP servers and the web, 2026-11-30
 
 - agent 0.1.4 to 0.1.5: `connectMcp` (Streamable HTTP MCP client, its

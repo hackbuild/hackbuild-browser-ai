@@ -39,7 +39,7 @@ Changes are in the repository [CHANGELOG](../../CHANGELOG.md). Code is MIT ([LIC
 | file | gzip (measured) | ceiling |
 |---|---|---|
 | `dist/index.js` (main entry, imports external) | 582 bytes | 611 bytes |
-| `dist/single/index.iife.js` (single file build) | 93,232 bytes | 97,893 bytes |
+| `dist/single/index.iife.js` (single file build) | 93,903 bytes | 98,598 bytes |
 
 Measured 2026-11-30 by `node tools/lint-packages.mjs` (gzip level 9) from the packed
 tarball. Generated from `tools/size-budget.json`; CI fails when a file moves more than
