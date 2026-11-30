@@ -32,6 +32,7 @@ describe("records and forms", () => {
     expect(IMAGEGEN_RECORDS[1]!.source.files!.map((f) => f.path)).toContain("sd-unet-v1.5-model-b2c4h64w64s77-float16-compute-and-inputs-layernorm.onnx");
     expect(IMAGEGEN_RECORDS[1]!.unrunnable).toMatch(/batch of 2/);
     expect(IMAGEGEN_RECORDS[0]!.unrunnable).toBeUndefined();
+    expect(IMAGEGEN_PICKER_RECORDS[0]!.unrunnable).toBeUndefined();
     expect(formOf({ ...IMAGEGEN_RECORDS[0]!, form: undefined } as never)).toBeNull();
   });
   test("the load button names the size and its source", () => {

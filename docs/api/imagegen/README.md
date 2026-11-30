@@ -384,11 +384,10 @@ const IMAGEGEN_PICKER_RECORDS: ImagegenRecord[];
 ```
 
 Listed for pickers, not registered by attachImagegen, so routing by
-capability keeps SD-Turbo: SDXL-Turbo runs on `generateXl`. The
-export's input and output names and dtypes were read from the end of
-each onnx file (2026-11-29, measured); the pipeline has not run on the
-real weights. `loadImagegen(hub, { id:
-"sdxl-turbo" })` adds it and loads it.
+capability keeps SD-Turbo: SDXL-Turbo runs on `generateXl`. Its graph
+names and dtypes were read from the export (2026-11-29) and it made a
+picture on the real weights (2026-11-30, measured). `loadImagegen(hub,
+{ id: "sdxl-turbo" })` adds it and loads it.
 
 ***
 

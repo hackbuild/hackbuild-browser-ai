@@ -4,6 +4,15 @@ Versions follow semver per package; each package is published to npm under @hack
 
 ## 0.1.0 (unreleased)
 
+### SDXL-Turbo runs, 2026-11-30
+
+- imagegen 0.2.3 to 0.2.4: SDXL-Turbo made a picture on its real weights
+  (Apple M1, headless Chrome, 1 step at 512 px in 9,966 ms, measured), so
+  its picker record no longer carries `unrunnable`; SD-Turbo's first real
+  run is recorded too (2 steps in 9,175 ms, measured). ai-views 0.1.13
+  and ai-elements 0.2.8 move their pins; the ai-views test of a greyed
+  row uses SD 1.5.
+
 ### Image model exports read, 2026-11-30
 
 - imagegen 0.2.2 to 0.2.3: `floatsOf` decodes only `Uint16Array` half

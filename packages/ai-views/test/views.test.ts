@@ -123,9 +123,9 @@ describe("useModelPick", () => {
       expect([j, jobRecords(j).find((r) => r.id === chosen)?.group]).toEqual([j, "start here"]);
     }
   });
-  it("greys a record that does not run yet", () => {
-    const sdxl = jobRecords("image").find((r) => r.id === "sdxl-turbo")!;
-    expect(rowOf(sdxl, { env: env() })).toMatchObject({ verdict: "not run yet", unfit: expect.stringMatching(/not run yet/) });
+  it("greys a record that cannot run, with its reason", () => {
+    const sd15 = jobRecords("image").find((r) => r.id === "sd-1.5")!;
+    expect(rowOf(sd15, { env: env() })).toMatchObject({ unfit: expect.stringMatching(/batch of 2/) });
   });
   it("adds a model from a your own form and picks it", () => {
     const pick = useModelPick("chat", { env: env() });
