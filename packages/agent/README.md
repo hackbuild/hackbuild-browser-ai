@@ -201,6 +201,7 @@ Changes are in the repository [CHANGELOG](../../CHANGELOG.md). Code is MIT ([LIC
 | 2026-11-22 | `npx vitest run packages/agent` in Node 22.18.0 with scripted chat engines and fake tools: the contract and drifted shapes, say streaming across chunks with escapes, schema refusal falling back to free text, each escalation rule, the garbage guard, the plan cache and eviction, memory in and out, the context budget, reflex only turns, a tidy goal by planner with a skip list, persistence and a single report, blocking after 7 tries, idle picks | passes, 23 tests |
 | 2026-11-24 | `npx vitest run packages/agent`; the planner chain with scripted engines: a valid model plan, three invalid replies stepping down to scripted, reflexes taking over with the absent tier recorded, an error, loading, no brain, nothing left, and a plan function as a tier | passes, 31 tests |
 | 2026-11-30 | `test/mcp.test.ts` with a fake Streamable HTTP server and a fake fetch: initialize, session id and protocol header, JSON and event stream answers, tools/list pages, typed arguments, an error result as ToolError, an unreachable server; web search with the bearer key, its answer and results, a missing and a refused key; and a CORS preflight to api.tavily.com allowing authorization from another origin | passes, 39 tests; the preflight answered 200 with allow origin * (measured) |
+| 2026-11-30 | `connectMcp` against the reference server `@modelcontextprotocol/server-everything` 2.4.0 over Streamable HTTP on 127.0.0.1, from Node and from the suite's chat app in headless Chrome on another origin | protocol 2025-06-18 agreed, 13 tools listed, `echo` and `get-sum` (2 and 3 cast to numbers, answered 5) ran, the session closed; in the browser the chat app listed 17 tools (measured) |
 
 ### Not verified by anything
 
@@ -212,8 +213,9 @@ Changes are in the repository [CHANGELOG](../../CHANGELOG.md). Code is MIT ([LIC
   json_schema endpoints; `prefixItems` support differs between them.
 - Hints mode helping small models: not measured.
 - Time to first spoken word with `onSay` against a real voice.
-- `connectMcp` against a real MCP server, and `webSearchTool` with a real
-  Tavily key: both only against fakes.
+- `webSearchTool` with a real Tavily key: only against a fake.
+- `connectMcp` against servers other than the reference one, and a real
+  model choosing an MCP tool in an agent turn.
 
 ## Size budget
 
