@@ -44,7 +44,7 @@ console.log(wav.length, "bytes", toSrt(regions.map(([a, b]) => ({ start: a / 160
 
 ## Live example
 
-The suite's transcribe page runs its front end on this core: [hackbuild-suite transcribe](https://hackbuild.github.io/hackbuild-suite/#/voice/transcribe). The package page, with a click track and a 10 minute timing run, is at [hackbuild-browser-ai/audio-dsp](https://hackbuild.github.io/hackbuild-browser-ai/audio-dsp/).
+The suite's transcribe page runs its front end on this core: [hackbuild-suite transcribe](https://hackbuild.github.io/hackbuild-suite/#/apps/transcribe). The package page, with a click track and a 10 minute timing run, is at [hackbuild-browser-ai/audio-dsp](https://hackbuild.github.io/hackbuild-browser-ai/audio-dsp/).
 
 ## Concepts
 

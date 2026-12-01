@@ -49,7 +49,7 @@ input.onchange = async () => { // 16 kHz mono from the picked file, then whisper
 
 ## Live example
 
-The transcribe page in the suite drops a file or speaks a sentence with Kokoro and reads it back: [hackbuild-suite transcribe](https://hackbuild.github.io/hackbuild-suite/#/voice/transcribe). The package page is at [hackbuild-browser-ai/transcribe](https://hackbuild.github.io/hackbuild-browser-ai/transcribe/).
+The transcribe page in the suite drops a file or speaks a sentence with Kokoro and reads it back: [hackbuild-suite transcribe](https://hackbuild.github.io/hackbuild-suite/#/apps/transcribe). The package page is at [hackbuild-browser-ai/transcribe](https://hackbuild.github.io/hackbuild-browser-ai/transcribe/).
 
 ## Concepts
 

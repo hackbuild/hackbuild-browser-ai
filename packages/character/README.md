@@ -46,7 +46,7 @@ input.onchange = async () => {
 
 ## Live example
 
-The character page of the suite uses this package: [hackbuild-suite character](https://hackbuild.github.io/hackbuild-suite/#/character). The package page is at [hackbuild-browser-ai/character](https://hackbuild.github.io/hackbuild-browser-ai/character/).
+The character page of the suite uses this package: [hackbuild-suite character](https://hackbuild.github.io/hackbuild-suite/#/apps/character). The package page is at [hackbuild-browser-ai/character](https://hackbuild.github.io/hackbuild-browser-ai/character/).
 
 ## Concepts
 

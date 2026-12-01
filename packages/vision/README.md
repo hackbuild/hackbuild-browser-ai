@@ -56,7 +56,7 @@ console.log(map.width, map.height, boxes.map((b) => b.label), line);
 
 ## Live example
 
-The vision tool in the suite runs this package: [hackbuild-suite vision](https://hackbuild.github.io/hackbuild-suite/#/image/vision). The demo page runs Depth Anything, MediaPipe detection, SlimSAM masks and SmolVLM captions on a scene built in code, with the frame cost of each: [hackbuild-browser-ai/vision](https://hackbuild.github.io/hackbuild-browser-ai/vision/).
+The vision tool in the suite runs this package: [hackbuild-suite vision](https://hackbuild.github.io/hackbuild-suite/#/apps/vision). The demo page runs Depth Anything, MediaPipe detection, SlimSAM masks and SmolVLM captions on a scene built in code, with the frame cost of each: [hackbuild-browser-ai/vision](https://hackbuild.github.io/hackbuild-browser-ai/vision/).
 
 ## Concepts
 

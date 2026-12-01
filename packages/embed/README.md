@@ -46,7 +46,7 @@ console.log(e.id, index.search(e.embedOne("where is the cup"), 2, 0.1));
 
 ## Live example
 
-The embed page loads potion-base-8M, MiniLM or bge-small and searches 20 sentences: [hackbuild-browser-ai/embed](https://hackbuild.github.io/hackbuild-browser-ai/embed/). The suite memory view recalls through these embedders: [hackbuild-suite memory](https://hackbuild.github.io/hackbuild-suite/#/chat/memory).
+The embed page loads potion-base-8M, MiniLM or bge-small and searches 20 sentences: [hackbuild-browser-ai/embed](https://hackbuild.github.io/hackbuild-browser-ai/embed/). The suite memory view recalls through these embedders: [hackbuild-suite memory](https://hackbuild.github.io/hackbuild-suite/#/parts/memory-pane).
 
 ## Concepts
 

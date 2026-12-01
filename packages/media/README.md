@@ -46,7 +46,7 @@ input.onchange = async () => {
 
 ## Live example
 
-The transcribe example decodes a dropped file through this package: [hackbuild-suite transcribe](https://hackbuild.github.io/hackbuild-suite/#/voice/transcribe). The package page is at [hackbuild-browser-ai/media](https://hackbuild.github.io/hackbuild-browser-ai/media/).
+The transcribe example decodes a dropped file through this package: [hackbuild-suite transcribe](https://hackbuild.github.io/hackbuild-suite/#/apps/transcribe). The package page is at [hackbuild-browser-ai/media](https://hackbuild.github.io/hackbuild-browser-ai/media/).
 
 ## Concepts
 

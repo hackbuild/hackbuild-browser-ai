@@ -54,7 +54,7 @@ document.querySelector("canvas")!.getContext("2d")!.putImageData(new ImageData(i
 
 ## Live example
 
-The generate tool in the suite runs this package: [hackbuild-suite generate](https://hackbuild.github.io/hackbuild-suite/#/image/generate). The demo page runs SD-Turbo on onnxruntime-web WebGPU with a seeded Euler loop, with the download on request: [hackbuild-browser-ai/imagegen](https://hackbuild.github.io/hackbuild-browser-ai/imagegen/).
+The generate tool in the suite runs this package: [hackbuild-suite generate](https://hackbuild.github.io/hackbuild-suite/#/apps/generate). The demo page runs SD-Turbo on onnxruntime-web WebGPU with a seeded Euler loop, with the download on request: [hackbuild-browser-ai/imagegen](https://hackbuild.github.io/hackbuild-browser-ai/imagegen/).
 
 ## Concepts
 

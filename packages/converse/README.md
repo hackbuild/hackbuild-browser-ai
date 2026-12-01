@@ -45,7 +45,7 @@ console.log(exportSession(conv.session));
 
 ## Live example
 
-The suite chat screen is the example for this package: [hackbuild-suite chat](https://hackbuild.github.io/hackbuild-suite/#/chat/chat). The package page is at [hackbuild-browser-ai/converse](https://hackbuild.github.io/hackbuild-browser-ai/converse/).
+The suite chat screen is the example for this package: [hackbuild-suite chat](https://hackbuild.github.io/hackbuild-suite/#/apps/chat). The package page is at [hackbuild-browser-ai/converse](https://hackbuild.github.io/hackbuild-browser-ai/converse/).
 
 ## Concepts
 

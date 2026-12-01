@@ -53,7 +53,7 @@ console.log(talk.user("where is my mug?", ctx.recalled));
 
 ## Live example
 
-The suite's memory view runs on this package: [hackbuild-suite memory](https://hackbuild.github.io/hackbuild-suite/#/chat/memory). The package page is at [hackbuild-browser-ai/memory](https://hackbuild.github.io/hackbuild-browser-ai/memory/).
+The suite's memory view runs on this package: [hackbuild-suite memory](https://hackbuild.github.io/hackbuild-suite/#/parts/memory-pane). The package page is at [hackbuild-browser-ai/memory](https://hackbuild.github.io/hackbuild-browser-ai/memory/).
 
 ## Concepts
 

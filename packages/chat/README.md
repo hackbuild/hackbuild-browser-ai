@@ -57,7 +57,7 @@ for await (const ev of chat.stream(messages, { maxTokens: 120 })) {
 
 ## Live example
 
-The suite's chat screen runs on this package: [hackbuild-suite chat](https://hackbuild.github.io/hackbuild-suite/#/chat/chat). The demo page, with every engine, time to first token and tokens per second, is at [hackbuild-browser-ai/chat](https://hackbuild.github.io/hackbuild-browser-ai/chat/).
+The suite's chat screen runs on this package: [hackbuild-suite chat](https://hackbuild.github.io/hackbuild-suite/#/apps/chat). The demo page, with every engine, time to first token and tokens per second, is at [hackbuild-browser-ai/chat](https://hackbuild.github.io/hackbuild-browser-ai/chat/).
 
 ## Concepts
 

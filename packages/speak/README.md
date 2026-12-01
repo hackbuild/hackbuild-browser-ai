@@ -55,7 +55,7 @@ document.querySelector("button")!.onclick = async () => {
 
 ## Live example
 
-The speak screen of the suite runs a speaker with time to first audio and word offsets: [hackbuild-suite speak](https://hackbuild.github.io/hackbuild-suite/#/voice/speak). The package page runs Kokoro 82M on wasm or webgpu and the system voice through one speaker: [hackbuild-browser-ai/speak](https://hackbuild.github.io/hackbuild-browser-ai/speak/).
+The speak screen of the suite runs a speaker with time to first audio and word offsets: [hackbuild-suite speak](https://hackbuild.github.io/hackbuild-suite/#/parts/voice-row). The package page runs Kokoro 82M on wasm or webgpu and the system voice through one speaker: [hackbuild-browser-ai/speak](https://hackbuild.github.io/hackbuild-browser-ai/speak/).
 
 ## Concepts
 

@@ -50,7 +50,7 @@ input.onchange = async () => {
 
 ## Live example
 
-The relief tool in the suite runs this package: [hackbuild-suite relief](https://hackbuild.github.io/hackbuild-suite/#/image/relief). The demo page turns a depth map into a relief solid and carves silhouettes on a turntable into a hull, with STL out: [hackbuild-browser-ai/depth-mesh](https://hackbuild.github.io/hackbuild-browser-ai/depth-mesh/).
+The relief tool in the suite runs this package: [hackbuild-suite relief](https://hackbuild.github.io/hackbuild-suite/#/apps/relief). The demo page turns a depth map into a relief solid and carves silhouettes on a turntable into a hull, with STL out: [hackbuild-browser-ai/depth-mesh](https://hackbuild.github.io/hackbuild-browser-ai/depth-mesh/).
 
 ## Concepts
 
