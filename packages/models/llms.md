@@ -424,7 +424,7 @@ type PinFile = readonly [sha256: string, bytes: number, source: "measured" | "ve
 One pinned file as SHA-256, byte count and whether the hash was measured or taken from the vendor.
 
 ```ts
-const PINNED_AT: "2026-11-24"
+const PINNED_AT: "2026-12-01"
 ```
 
 The date the pins were taken.

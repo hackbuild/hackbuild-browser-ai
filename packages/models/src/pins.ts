@@ -11,7 +11,7 @@ export interface RepoPin {
 }
 
 /** The date the pins were taken. */
-export const PINNED_AT = "2026-11-24";
+export const PINNED_AT = "2026-12-01";
 
 /** Pinned commits and file hashes per Hugging Face repo, written by tools/pin-weights.mjs. */
 export const PINS: Readonly<Record<string, RepoPin>> = {
@@ -2891,6 +2891,51 @@ export const PINS: Readonly<Record<string, RepoPin>> = {
       "model.shard-00005-of-00005.gguf": [
         "da2110debf2334e102413017e3ad9285f6a5475aeb5a2d3b85b03e5865df5cab",
         473803392,
+        "vendor"
+      ]
+    }
+  },
+  "webnn/sdxl-turbo": {
+    "revision": "51606a881f73accd9e69e3638c5b160a76d0eec3",
+    "files": {
+      "onnx/text_encoder_2_model_q4f16.onnx": [
+        "b95ae46553eb8136320e1a6410d5ab69526c51772b1df55c9921ab8b13c9b9e9",
+        483677630,
+        "vendor"
+      ],
+      "onnx/text_encoder_model_q4f16.onnx": [
+        "329566cc7e406df0264d3fa936197152b25b39f2e9cf4b509daa3288e2b78666",
+        124433929,
+        "vendor"
+      ],
+      "onnx/unet_model_q4f16.onnx": [
+        "eb2b07ef7b77d1e40ddffa8328e918637f543308e67d8c74cf0819f582370499",
+        1965607674,
+        "vendor"
+      ],
+      "onnx/vae_decoder_model_q4f16.onnx": [
+        "8a89610a245c01978c5a730dc749e6e3afb670a9828438c9323923a0c1f9f1ef",
+        97617257,
+        "vendor"
+      ]
+    }
+  },
+  "microsoft/stable-diffusion-v1.5-webnn": {
+    "revision": "d7c229b23e94f49b4a74c279ba17ff1afb367c31",
+    "files": {
+      "Stable-Diffusion-v1.5-text-encoder-float16.onnx": [
+        "52a100df352408d691cd741f9887827cb1e211608cad3ff4f9d85b22127eafee",
+        246461779,
+        "vendor"
+      ],
+      "Stable-Diffusion-v1.5-vae-decoder-float16-fp32-instancenorm.onnx": [
+        "b25ae0f7ae9877104fe9bf6e9ca53a0b07562de741c4cd86f16e5205d56b3b6f",
+        99124333,
+        "vendor"
+      ],
+      "sd-unet-v1.5-model-b2c4h64w64s77-float16-compute-and-inputs-layernorm.onnx": [
+        "d680d78f36f5722c0205258337e91c41e0d552d17f812cffbe4f3fb138de3c82",
+        1719405068,
         "vendor"
       ]
     }

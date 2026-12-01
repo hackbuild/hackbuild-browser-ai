@@ -42,6 +42,9 @@ export const REPOS = [
   "onnx-community/Kokoro-82M-v1.0-ONNX",
   "StemSplitio/htdemucs-onnx",
   "schmuell/sd-turbo-ort-web",
+  // the four q4f16 graphs sdxl-turbo loads, and the three graphs of the sd 1.5 export
+  ["webnn/sdxl-turbo", /^onnx\/(text_encoder|text_encoder_2|unet|vae_decoder)_model_q4f16\.onnx$/],
+  ["microsoft/stable-diffusion-v1.5-webnn", /^(Stable-Diffusion-v1\.5-text-encoder-float16|sd-unet-v1\.5-model-b2c4h64w64s77-float16-compute-and-inputs-layernorm|Stable-Diffusion-v1\.5-vae-decoder-float16-fp32-instancenorm)\.onnx$/],
   ["onnx-community/Qwen3-0.6B-ONNX", /^(config|generation_config|tokenizer|tokenizer_config)\.json$|^onnx\/model_q4(f16)?\.onnx$/],
   ["onnx-community/DeepSeek-R1-Distill-Qwen-1.5B-ONNX", /^(config|generation_config|tokenizer|tokenizer_config)\.json$|^onnx\/model_q4(f16)?\.onnx$/],
   ["mradermacher/Gemma-4-E4B-IT-ABLITERATED-UNCENSORED-PHILADELPHIA-CLASS-i1-GGUF", /\.i1-Q4_K_M\.gguf$/],

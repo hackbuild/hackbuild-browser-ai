@@ -1267,7 +1267,7 @@ Share of device memory a model may take; it shares memory with the OS, the brows
 ### PINNED\_AT
 
 ```ts
-const PINNED_AT: "2026-11-24" = "2026-11-24";
+const PINNED_AT: "2026-12-01" = "2026-12-01";
 ```
 
 The date the pins were taken.

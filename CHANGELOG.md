@@ -4,6 +4,18 @@ Versions follow semver per package; each package is published to npm under @hack
 
 ## 0.1.0 (unreleased)
 
+### Pinned image graphs, 2026-11-30
+
+- models 0.2.4: `webnn/sdxl-turbo` (its four q4f16 graphs) and
+  `microsoft/stable-diffusion-v1.5-webnn` (its three graphs) are pinned to
+  a commit with each file's SHA-256 and size (vendor: the hub's LFS oids;
+  sizes equal the records' listing). sdxl-turbo and sd-1.5 now load from
+  that commit and are checked, where they read `main` unchecked before.
+- The packages that pin models exactly move with it: ai-views 0.1.16,
+  devices 0.1.6, embed 0.1.7, imagegen 0.2.5, listen 0.1.7, notes 0.1.5,
+  speak 0.1.5, stems 0.1.6, transcribe 0.1.6, vision 0.2.4, ai-elements
+  0.2.11. Their READMEs link the suite's current pages.
+
 ### Review cleanups, 2026-11-30
 
 - ai-views 0.1.15: imports the split left unused are gone (one was a
