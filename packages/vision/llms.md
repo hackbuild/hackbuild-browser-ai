@@ -342,6 +342,44 @@ function encodePng(width: number, height: number, data: ArrayLike<number>, o?: {
 A PNG file from RGBA (4 channels) or grey (1 channel) bytes.
 
 ```ts
+const ENDPOINT_RECORDS: ModelRecord[]
+```
+
+Vision records that run on your own OpenAI style endpoint (`provider: "remote"`): models too large for a tab.
+
+```ts
+function endpointBody(model: string, url: string, question: string, maxTokens: number): Record<string, unknown>
+```
+
+The chat completions body for one image and one question.
+
+```ts
+function endpointVisionProvider(o: Omit<EndpointVlmOptions, "model"> & { others?: Factory }): Factory<unknown>
+```
+
+The hub factory for remote vision records (`provider: "remote"`): each record's `source.modelId` names the endpoint's model.
+
+```ts
+function endpointVlm(o: EndpointVlmOptions): Vlm
+```
+
+A Vlm that asks the endpoint's model about each image.
+
+```ts
+interface EndpointVlmOptions {
+  apiKey?: string;
+  base: string;
+  fetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+  headers?: Record<string, string>;
+  maxTokens?: number;
+  model: string;
+  toUrl?: (image: unknown) => Promise<string>;
+}
+```
+
+Endpoint base (with /v1), model name, optional key and fetch, and the default answer length.
+
+```ts
 function ensureRecord(hub: Hub, id: string): ModelRecord
 ```
 
@@ -466,6 +504,12 @@ type ImageInput = unknown
 Anything the runtimes accept: an image, canvas, video frame, bitmap, URL or data URL.
 
 ```ts
+function imageUrl(image: unknown): Promise<string>
+```
+
+An image input as a URL an endpoint can read: a string passes through (data or http URL), a Blob becomes a data URL, and pixels, canvases, video frames and bitmaps are drawn and encoded as JPEG.
+
+```ts
 interface Instance {
   area: number;
   box: Box;
@@ -509,6 +553,18 @@ function isEnd2End(dims: readonly number[]): boolean
 ```
 
 True when an output is the end to end layout (last axis 6, boxes on the axis before it), false for the [4 + classes, anchors] layout.
+
+```ts
+function janusLoader(ctx: TjsLoadContext): Promise<Vlm>
+```
+
+The transformers.js loader for Janus records: its processor and `MultiModalityCausalLM` wrapped as a Vlm.
+
+```ts
+function janusTurn(question: string, image: unknown): { content: string; images: unknown[]; role: string }
+```
+
+One user turn with an image, in the Janus chat format.
 
 ```ts
 function landmarkChain(hub: Hub, kind: LandmarkKind): ModelRecord[]

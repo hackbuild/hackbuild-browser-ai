@@ -94,6 +94,8 @@ export interface Quirks {
    * (LFM2-VL, LLaVA, PaliGemma, Pixtral); Idefics3 and SmolVLM take the text first.
    */
   processorImagesFirst?: boolean;
+  /** Longest image side, pixels, the loader resizes down to before the processor: for models that take any size (Qwen3.5 counts tokens by area). */
+  maxImageSide?: number;
 }
 
 /** How quick a model feels where it fits, slowest last. */

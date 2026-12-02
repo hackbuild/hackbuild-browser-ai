@@ -12,6 +12,7 @@ import type { Capability, Hub, Loaded, ModelRecord, RunOptions, UseOptions } fro
 import { generate, type ClipTokenize, type Generated, type GenerateOptions, type OrtLike, type SessionLike, type Sessions } from "./pipeline.js";
 import { formOf, IMAGEGEN_PICKER_RECORDS, IMAGEGEN_RECORDS, type ImageForm } from "./records.js";
 import { generateXl, type XlSessions } from "./xl.js";
+import { janusImageLoader, type JanusLoadContext, type JanusModel } from "./janus.js";
 
 /** What the ort provider loads, structurally: the module and sessions by graph name. */
 export interface ImagegenModel {
@@ -39,8 +40,10 @@ export class FormError extends Error {
 }
 
 /** Add the image records to the hub's registry. */
-export function attachImagegen(hub: Hub): void {
+export function attachImagegen(hub: Hub, tjs?: { loader(capability: string, fn: (ctx: JanusLoadContext) => Promise<unknown>): void }): void {
   hub.registry.add(...IMAGEGEN_RECORDS);
+  // janus draws through transformers.js: pass the devices tjs provider to run it
+  tjs?.loader("imagegen.janus", janusImageLoader);
 }
 
 /** The sessions of a loaded model, by the form's graph names: three, or four with SDXL's second text encoder. */
@@ -82,6 +85,7 @@ export async function loadImagegen(hub: Hub, what: Capability | { id: string } =
   }
   const loaded = await hub.use<ImagegenModel>(what, o);
   const form = formOf(loaded.record) ?? IMAGEGEN_RECORDS[0]!.form;
+  if (form.pipeline === "janus") return janusGenerator(hub, loaded as unknown as Loaded<JanusModel>, form);
   let sessions: Sessions;
   try {
     sessions = sessionsOf(loaded.value, form);
@@ -132,6 +136,33 @@ export function stubImagegenModel(): ImagegenModel {
           return { sample: { data: new Float32Array(3 * h! * 8 * w! * 8) } };
         },
       },
+    },
+  };
+}
+
+/** The generator for a Janus record: no onnx sessions or tokenizer of its own; the prompt goes to the model's own processor. */
+function janusGenerator(hub: Hub, loaded: Loaded<JanusModel>, form: ImageForm): ImageGenerator {
+  return {
+    loaded: loaded as unknown as Loaded<ImagegenModel>,
+    record: loaded.record,
+    form,
+    // janus runs through transformers.js and holds no sessions here
+    sessions: {} as Sessions,
+    async generate(_tokenize, req) {
+      const { runOptions, signal, prompt, onStep } = req;
+      const t0 = performance.now();
+      return hub.run(
+        loaded,
+        () =>
+          loaded.value.draw(prompt, {
+            ...(signal ? { signal } : {}),
+            ...(onStep ? { onToken: (step: number, steps: number) => onStep({ stage: "denoise", step, steps, ms: performance.now() - t0 }) } : {}),
+          }),
+        { ...(runOptions ?? {}), ...(signal ? { signal } : {}) },
+      );
+    },
+    release() {
+      hub.release(loaded);
     },
   };
 }

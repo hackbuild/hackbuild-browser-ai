@@ -8,7 +8,8 @@ import type { TjsLoadContext, TjsModule } from "@hackbuild/devices";
 import { promptSegmenter } from "./segment.js";
 import type { DepthMap, DepthModel, ImageInput, Mask, Segmenter, Vlm } from "./types.js";
 
-interface TensorLike {
+/** @internal */
+export interface TensorLike {
   data: ArrayLike<number>;
   dims: number[];
   slice?(...a: unknown[]): TensorLike;
@@ -24,14 +25,24 @@ interface RawImageLike {
 type Fn = (...a: unknown[]) => Promise<unknown>;
 type Cls = { from_pretrained(id: string, o?: Record<string, unknown>): Promise<unknown> };
 
-const cls = (tjs: TjsModule, ...names: string[]): Cls => {
+/** @internal the first of `names` the transformers.js module exports. */
+export const cls = (tjs: TjsModule, ...names: string[]): Cls => {
   for (const n of names) if (tjs[n]) return tjs[n] as Cls;
   throw new Error(`the transformers.js module has none of ${names.join(", ")}`);
 };
 
-async function toRaw(tjs: TjsModule, img: ImageInput): Promise<unknown> {
+/** @internal an image input as a transformers.js RawImage. */
+export async function toRaw(tjs: TjsModule, img: ImageInput): Promise<unknown> {
   const R = tjs.RawImage as { read?: (x: unknown) => Promise<unknown> } | undefined;
   return R?.read ? R.read(img) : img;
+}
+
+/** @internal a RawImage resized down so its longest side is at most `side`; smaller images and no cap pass through. */
+export async function capped(img: unknown, side: number | undefined): Promise<unknown> {
+  const r = img as { width?: number; height?: number; resize?: (w: number, h: number) => Promise<unknown> };
+  if (!side || !r.width || !r.height || !r.resize) return img;
+  const k = side / Math.max(r.width, r.height);
+  return k >= 1 ? img : r.resize(Math.round(r.width * k), Math.round(r.height * k));
 }
 
 /** Normalize a depth pipeline result. predicted_depth keeps the raw range; depth is the 8 bit image. */
@@ -89,7 +100,7 @@ export async function vlmLoader(ctx: TjsLoadContext): Promise<Vlm> {
         [{ role: "user", content: [{ type: "image" }, { type: "text", text: question ?? "Describe this image in one sentence." }] }],
         { add_generation_prompt: true },
       );
-      const raw = [await toRaw(ctx.tjs, image)];
+      const raw = [await capped(await toRaw(ctx.tjs, image), ctx.record.quirks?.maxImageSide)];
       const inputs = (await (imagesFirst ? processor(raw, text) : processor(text, raw))) as Record<string, unknown> & { input_ids: TensorLike };
       const ids = await model.generate({ ...inputs, max_new_tokens: o.maxTokens ?? cap, do_sample: false, ...(rp ? { repetition_penalty: rp } : {}) });
       const start = inputs.input_ids.dims[inputs.input_ids.dims.length - 1]!;

@@ -29,10 +29,10 @@ describe("jobs", () => {
     const n = (j: Parameters<typeof jobRecords>[0]) => jobRecords(j).length;
     expect(n("chat")).toBeGreaterThanOrEqual(26);
     expect(n("transcribe")).toBe(6);
-    expect(jobRecords("vision").map((r) => r.id)).toEqual(expect.arrayContaining(["smolvlm-256m-instruct", "smolvlm-500m-instruct", "lfm2-vl-450m", "gemma-4-e2b-vision"]));
+    expect(jobRecords("vision").map((r) => r.id)).toEqual(expect.arrayContaining(["smolvlm-256m-instruct", "smolvlm-500m-instruct", "lfm2-vl-450m", "gemma-4-e2b-vision", "qwen3.5-0.8b-vision", "qwen3.5-2b-vision", "janus-pro-1b-vision"]));
     expect(jobRecords("detect").map((r) => r.id)).toEqual(expect.arrayContaining(["yolov10n", "yolov10s", "yolov10m"]));
     expect(jobRecords("masks").map((r) => r.id)).toEqual(["slimsam-77-uniform", "fastsam-s"]);
-    expect(jobRecords("image").map((r) => r.id)).toEqual(["sd-turbo", "sd-1.5", "sdxl-turbo"]);
+    expect(jobRecords("image").map((r) => r.id)).toEqual(["sd-turbo", "sd-1.5", "sdxl-turbo", "janus-pro-1b"]);
     expect(jobRecords("voice").map((r) => r.id)).toEqual(["kokoro-82m", "pocket-tts", "bellows-voice", "web-speech"]);
     expect(jobRecords("faceswap").map((r) => r.id)).toEqual(["scrfd-10g", "arcface-w600k-r50", "inswapper-128"]);
     for (const j of JOB_NAMES) expect(JOBS[j].title).toMatch(/^pick/);

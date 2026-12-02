@@ -570,6 +570,24 @@ dispose?(): unknown;
 
 ***
 
+### EndpointVlmOptions
+
+Endpoint base (with /v1), model name, optional key and fetch, and the default answer length.
+
+#### Properties
+
+| Property | Type | Description |
+| ------ | ------ | ------ |
+| <a id="property-apikey"></a> `apiKey?` | `string` | Sent as a bearer token; never logged. |
+| <a id="property-base"></a> `base` | `string` | For example http://localhost:11434/v1 (Ollama) or http://localhost:8080/v1 (llama-server). |
+| <a id="property-fetch"></a> `fetch?` | (`input`, `init?`) => `Promise`\<`Response`\> | - |
+| <a id="property-headers"></a> `headers?` | `Record`\<`string`, `string`\> | - |
+| <a id="property-maxtokens"></a> `maxTokens?` | `number` | Default 128. |
+| <a id="property-model-1"></a> `model` | `string` | The endpoint's model name, such as gemma4:e4b. |
+| <a id="property-tourl"></a> `toUrl?` | (`image`) => `Promise`\<`string`\> | Turns an image input into a data or http URL; default [imageUrl](#imageurl). |
+
+***
+
 ### EverythingOptions
 
 Options for [decodeFastSam](#decodefastsam) and [EverythingSegmenter.segmentAll](#segmentall).
@@ -1345,6 +1363,19 @@ Record id per detector size; the records sit in PICKER_RECORDS.
 
 ***
 
+### ENDPOINT\_RECORDS
+
+```ts
+const ENDPOINT_RECORDS: ModelRecord[];
+```
+
+Vision records that run on your own OpenAI style endpoint
+(`provider: "remote"`): models too large for a tab. `source.modelId` is
+the name the endpoint serves. Run them with
+`hub.provide("remote", endpointVisionProvider({ base }))`.
+
+***
+
 ### LOOK\_PATTERN
 
 ```ts
@@ -2044,6 +2075,78 @@ otherwise or with `compress: false`.
 
 ***
 
+### endpointBody()
+
+```ts
+function endpointBody(
+   model, 
+   url, 
+   question, 
+   maxTokens
+): Record<string, unknown>;
+```
+
+The chat completions body for one image and one question.
+
+#### Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `model` | `string` |
+| `url` | `string` |
+| `question` | `string` |
+| `maxTokens` | `number` |
+
+#### Returns
+
+`Record`\<`string`, `unknown`\>
+
+***
+
+### endpointVisionProvider()
+
+```ts
+function endpointVisionProvider(o): Factory<unknown>;
+```
+
+The hub factory for remote vision records (`provider: "remote"`): each
+record's `source.modelId` names the endpoint's model. A hub has one
+factory per provider, so a hub that also runs remote chat passes that
+factory as `others`, and records that are not vision go to it. Register
+with `hub.provide("remote", endpointVisionProvider({ base, others }))`.
+
+#### Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `o` | `Omit`\<[`EndpointVlmOptions`](#endpointvlmoptions), `"model"`\> & `object` |
+
+#### Returns
+
+`Factory`\<`unknown`\>
+
+***
+
+### endpointVlm()
+
+```ts
+function endpointVlm(o): Vlm;
+```
+
+A [Vlm](#vlm) that asks the endpoint's model about each image.
+
+#### Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `o` | [`EndpointVlmOptions`](#endpointvlmoptions) |
+
+#### Returns
+
+[`Vlm`](#vlm)
+
+***
+
 ### ensureRecord()
 
 ```ts
@@ -2278,6 +2381,28 @@ True when the prompt has a point or a box.
 
 ***
 
+### imageUrl()
+
+```ts
+function imageUrl(image): Promise<string>;
+```
+
+An image input as a URL an endpoint can read: a string passes through
+(data or http URL), a Blob becomes a data URL, and pixels, canvases,
+video frames and bitmaps are drawn and encoded as JPEG.
+
+#### Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `image` | `unknown` |
+
+#### Returns
+
+`Promise`\<`string`\>
+
+***
+
 ### instanceAt()
 
 ```ts
@@ -2342,6 +2467,53 @@ True when an output is the end to end layout (last axis 6, boxes on the axis bef
 #### Returns
 
 `boolean`
+
+***
+
+### janusLoader()
+
+```ts
+function janusLoader(ctx): Promise<Vlm>;
+```
+
+The transformers.js loader for Janus records: its processor and `MultiModalityCausalLM` wrapped as a [Vlm](#vlm).
+
+#### Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `ctx` | `TjsLoadContext` |
+
+#### Returns
+
+`Promise`\<[`Vlm`](#vlm)\>
+
+***
+
+### janusTurn()
+
+```ts
+function janusTurn(question, image): object;
+```
+
+One user turn with an image, in the Janus chat format.
+
+#### Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `question` | `string` |
+| `image` | `unknown` |
+
+#### Returns
+
+`object`
+
+| Name | Type |
+| ------ | ------ |
+| `content` | `string` |
+| `images` | `unknown`[] |
+| `role` | `string` |
 
 ***
 

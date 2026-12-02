@@ -2,7 +2,7 @@
 
 Get depth, objects, masks, landmarks and captions from an image or a webcam in your tab, through one models hub that shares the GPU with your scene.
 
-[![npm](https://img.shields.io/npm/v/@hackbuild/vision)](https://www.npmjs.com/package/@hackbuild/vision) [![licence MIT](https://img.shields.io/badge/licence-MIT-blue)](../../LICENSE) ![gzip 29.5 kB measured](https://img.shields.io/badge/gzip-29.5%20kB-blue) ![types included](https://img.shields.io/badge/types-included-blue)
+[![npm](https://img.shields.io/npm/v/@hackbuild/vision)](https://www.npmjs.com/package/@hackbuild/vision) [![licence MIT](https://img.shields.io/badge/licence-MIT-blue)](../../LICENSE) ![gzip 32.4 kB measured](https://img.shields.io/badge/gzip-32.4%20kB-blue) ![types included](https://img.shields.io/badge/types-included-blue)
 
 Browser status: Depth Anything V2 small on webgpu and wasm, the EfficientDet detector on a still frame, SmolVLM 256M and LFM2-VL 450M captions and SlimSAM point masks ran in one automated pass in Chrome 150 on an Apple M1 that nobody has looked at. The webcam landmarkers, the person segmenter, YOLO, and every other browser and device have not run.
 
@@ -278,6 +278,7 @@ Changes are in the repository [CHANGELOG](../../CHANGELOG.md). Code is MIT ([LIC
 
 | date | check | result |
 |---|---|---|
+| 2026-12-02 | real runs, headless Chrome 150 on an Apple M1 (webgpu, shader-f16), research probe new-models.mjs, one test card (a red square, a blue disc, "HELLO 42") | qwen3.5-0.8b-vision (615 MiB): named a square, a circle and "HELLO 42", 22.9 s with the load then 1.2 s a question; janus-pro-1b-vision (2304 MiB): "a red square and a blue circle. The text says HELLO 42", 76.9 s with the load then 21.2 s; gemma-4-e2b-vision (3566 MiB): red square, blue circle, "HELLO 42", 160.5 s with the load then 9.8 s (all measured). The endpoint records were checked against a fake endpoint only; no Ollama or llama-server ran here. qwen3.5-2b-vision was not run. |
 | 2026-11-22 | `npx vitest run packages/vision` under Node 22.18.0 with fake runtimes: licences on every record and YOLO kept external, every capability in stub mode, depth normalization from predicted_depth and from the 8 bit image, the depth record walking fp16 to fp32 through the transformers.js provider, the MediaPipe provider falling from the GPU to the CPU delegate and mapping detections, masks, hands and blendshapes, the face fallback to face-api.js after the MediaPipe record fails, YOLO letterbox, decode and NMS, an external YOLO record through an ort model, VLM questions serialized on one chain, SlimSAM embedding an image once for several prompts, the loop's busy guard and interval, the LRU cache, schedule options reaching the hub (interval wait, skip, frame budget skip) with routing to a smaller model and busy reports, and the readback loop's rate cap and busy skips | passes 15 tests (19 on 2026-11-23) |
 | 2026-11-23 | Chrome 150 on an Apple M1, the vision page (#35), frame p50 / p95 beside depth; unit tests run the worker source on the inline rung with a fake transformers.js module | scene alone 16.7 / 18.3 ms; depth on the main thread 16.7 / 49.9 unscheduled and 16.7 / 49.8 with the frame budget; depth in the worker on webgpu 16.7 / 18.3 (22 runs in 6 s, 280 ms p50), with a 200 ms gap 16.7 / 18.3, on wasm 16.7 / 18.2 (4,664 ms per run); no main thread task over 50 ms in any mode (measured) |
 | 2026-11-23 | LFM2-VL 450M (LFM Open License v1.0) loads and captions on webgpu after the images first processor fix | load 8,743 ms, caption 4,671 ms, the caption names the cube and the scene (measured) |
@@ -304,9 +305,9 @@ Changes are in the repository [CHANGELOG](../../CHANGELOG.md). Code is MIT ([LIC
 
 | file | gzip (measured) | ceiling |
 |---|---|---|
-| `dist/index.js` (main entry, imports external) | 29,500 bytes | 30,975 bytes |
-| `dist/single/index.iife.js` (single file build) | 60,623 bytes | 63,654 bytes |
+| `dist/index.js` (main entry, imports external) | 32,443 bytes | 34,065 bytes |
+| `dist/single/index.iife.js` (single file build) | 65,398 bytes | 68,667 bytes |
 
-Measured 2026-12-01 by `node tools/lint-packages.mjs` (gzip level 9) from the packed
+Measured 2026-12-02 by `node tools/lint-packages.mjs` (gzip level 9) from the packed
 tarball. Generated from `tools/size-budget.json`; CI fails when a file moves more than
 5 percent from its row.

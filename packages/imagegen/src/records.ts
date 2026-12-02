@@ -30,8 +30,8 @@ export interface ImageForm {
   graphs: { textEncoder: string; textEncoder2?: string; unet: string; vaeDecoder: string };
   /** Token id the export's tokenizer pads with after the end token; unset pads with the end token. SDXL keeps its own in `xl.pad2`. */
   pad?: number;
-  /** "sdxl" runs `generateXl` (two encoders, pooled embeddings, time ids); "sd" (default) runs `generate`. */
-  pipeline?: "sd" | "sdxl";
+  /** "sdxl" runs `generateXl` (two encoders, pooled embeddings, time ids); "janus" draws token by token through transformers.js and runs no graphs of its own; "sd" (default) runs `generate`. */
+  pipeline?: "sd" | "sdxl" | "janus";
   /** Input and output names and dtypes for the SDXL pipeline, over `XL_IO`. */
   xl?: Partial<XlIo>;
 }
@@ -187,6 +187,50 @@ export const IMAGEGEN_PICKER_RECORDS: ImagegenRecord[] = [
       graphs: { textEncoder: "text_encoder_model_q4f16", textEncoder2: "text_encoder_2_model_q4f16", unet: "unet_model_q4f16", vaeDecoder: "vae_decoder_model_q4f16" },
       pipeline: "sdxl",
       xl: { io: "float16", timestep: "float16", ids2: "int64" },
+    },
+  },
+  {
+    id: "janus-pro-1b",
+    label: "janus-pro 1b 384",
+    speed: "slow",
+    verdict: "draws and sees",
+    group: "good",
+    provides: ["imagegen"],
+    provider: "tjs",
+    source: { modelId: "onnx-community/Janus-Pro-1B-ONNX" },
+    // every graph MultiModalityCausalLM opens at these dtypes: 2304.0 MiB in the hub listing (vendor, 2026-12-02)
+    sizeMB: 2304,
+    sizeSource: "vendor",
+    ladder: [
+      {
+        device: "webgpu",
+        dtype: { prepare_inputs_embeds: "q4", language_model: "q4f16", lm_head: "fp16", gen_head: "fp16", gen_img_embeds: "fp16", image_decode: "fp32" },
+        // the input embedding graph runs on wasm, as the runtime's own janus example runs it
+        options: {
+          loader: "imagegen.janus",
+          device: { prepare_inputs_embeds: "wasm", language_model: "webgpu", lm_head: "webgpu", gen_head: "webgpu", gen_img_embeds: "webgpu", image_decode: "webgpu" },
+        },
+      },
+    ],
+    licence: "DeepSeek Model License (weights; use restrictions apply), MIT (code)",
+    commercial: true,
+    place: "gpu",
+    runtime: "@huggingface/transformers@4.3.2",
+    notes: [
+      "deepseek's janus-pro: one model that reads images and draws them, 576 image tokens per picture",
+      "janus-pro 7b draws only through deepseek's python code; no browser or openai style build draws (vendor)",
+      "needs shader-f16 on webgpu; transformers.js samples, so a seed does not repeat a picture",
+    ],
+    form: {
+      steps: { min: 1, max: 1, default: 1 },
+      guidance: null,
+      negative: false,
+      sizes: [384],
+      spacing: "trailing",
+      note: "janus-pro 1b, deepseek. draws 384 pixel pictures token by token.",
+      tokenizer: "onnx-community/Janus-Pro-1B-ONNX",
+      graphs: { textEncoder: "", unet: "", vaeDecoder: "" },
+      pipeline: "janus",
     },
   },
 ];

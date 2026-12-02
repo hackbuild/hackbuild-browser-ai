@@ -9,9 +9,10 @@
 
 import type { OrtModel, TjsProvider } from "@hackbuild/devices";
 import type { Hub, Loaded, ModelRecord, RunOptions, SizeClass, UseOptions } from "@hackbuild/models";
+import { janusLoader } from "./janus.js";
 import { depthLoader, samLoader, vlmLoader } from "./loaders.js";
 import { fastSamSegmenter, type EverythingOptions, type EverythingSegmenter } from "./fastsam.js";
-import { PICKER_RECORDS, VISION_RECORDS } from "./records.js";
+import { PICKER_RECORDS, ENDPOINT_RECORDS, VISION_RECORDS } from "./records.js";
 import { hasPrompt } from "./segment.js";
 import type { DepthMap, Detection, Instance, Detector, ImageInput, LandmarkKind, Landmarker, Landmarks, Mask, Pixels, SegmentOptions, SegmentPrompt, Segmenter, Vlm } from "./types.js";
 import { DETECT_SIZES, yoloDetector, type DetectSize } from "./yolo.js";
@@ -24,6 +25,7 @@ export function attachVision(hub: Hub, tjs?: TjsProvider): void {
     tjs.loader("vision.caption", vlmLoader);
     tjs.loader("vision.ask", vlmLoader);
     tjs.loader("segment", samLoader);
+    tjs.loader("vision.janus", janusLoader);
   }
 }
 
@@ -83,8 +85,8 @@ export function detect(
 export function ensureRecord(hub: Hub, id: string): ModelRecord {
   const have = hub.registry.get(id);
   if (have) return have;
-  const rec = PICKER_RECORDS.find((r) => r.id === id);
-  if (!rec) throw new Error(`${id} is neither registered nor a picker record`);
+  const rec = PICKER_RECORDS.find((r) => r.id === id) ?? ENDPOINT_RECORDS.find((r) => r.id === id);
+  if (!rec) throw new Error(`${id} is neither registered nor a picker or endpoint record`);
   hub.registry.add(rec);
   return rec;
 }
@@ -181,10 +183,10 @@ export async function landmarks(
 
 /** Caption an image. VLM calls are serialized on one chain. */
 export function caption(hub: Hub, image: ImageInput, o: CallOptions & { maxTokens?: number } = {}): Promise<string> {
-  return hub.chain("vlm")(() => withModel<Vlm, string>(hub, target("vision.caption", o), (m) => m.ask(image, undefined, o.maxTokens ? { maxTokens: o.maxTokens } : {}), o));
+  return hub.chain("vlm")(() => withModel<Vlm, string>(hub, target("vision.caption", o), (m) => m.ask(image, undefined, { ...(o.maxTokens ? { maxTokens: o.maxTokens } : {}), ...(o.signal ? { signal: o.signal } : {}) }), o));
 }
 
 /** Answer a question about an image with the routed vision language model. VLM calls are serialized on one chain. */
 export function ask(hub: Hub, image: ImageInput, question: string, o: CallOptions & { maxTokens?: number } = {}): Promise<string> {
-  return hub.chain("vlm")(() => withModel<Vlm, string>(hub, target("vision.ask", o), (m) => m.ask(image, question, o.maxTokens ? { maxTokens: o.maxTokens } : {}), o));
+  return hub.chain("vlm")(() => withModel<Vlm, string>(hub, target("vision.ask", o), (m) => m.ask(image, question, { ...(o.maxTokens ? { maxTokens: o.maxTokens } : {}), ...(o.signal ? { signal: o.signal } : {}) }), o));
 }

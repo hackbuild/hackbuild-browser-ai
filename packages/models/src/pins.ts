@@ -11,7 +11,7 @@ export interface RepoPin {
 }
 
 /** The date the pins were taken. */
-export const PINNED_AT = "2026-12-01";
+export const PINNED_AT = "2026-12-02";
 
 /** Pinned commits and file hashes per Hugging Face repo, written by tools/pin-weights.mjs. */
 export const PINS: Readonly<Record<string, RepoPin>> = {
@@ -2936,6 +2936,286 @@ export const PINS: Readonly<Record<string, RepoPin>> = {
       "sd-unet-v1.5-model-b2c4h64w64s77-float16-compute-and-inputs-layernorm.onnx": [
         "d680d78f36f5722c0205258337e91c41e0d552d17f812cffbe4f3fb138de3c82",
         1719405068,
+        "vendor"
+      ]
+    }
+  },
+  "onnx-community/Qwen3.5-0.8B-ONNX-OPT": {
+    "revision": "9a4c21d8f724176b0a7edaaed36303044451886e",
+    "files": {
+      "config.json": [
+        "36fed6a902ccd06ef19a452bd5a0750bd88fe347d06ab75ef515615bac5b296d",
+        2849,
+        "measured"
+      ],
+      "generation_config.json": [
+        "dc0cbe66543f310896469b7b1448af792f403293a1080baaf04d586c57b23e48",
+        248,
+        "measured"
+      ],
+      "onnx/decoder_model_merged_q4.onnx": [
+        "7390858c80a67275d8cb81fb70f66a24d3b86fe333057c1312de09c184a2d41b",
+        576621,
+        "vendor"
+      ],
+      "onnx/decoder_model_merged_q4.onnx_data": [
+        "1a9165072dd51a9b6a917b6357a3686372b7429313022802cd4c9a730e8c9749",
+        483655680,
+        "vendor"
+      ],
+      "onnx/decoder_model_merged_q4f16.onnx": [
+        "bd556c6ba812cb7c46328d0caf05e9c3a7e3b8b644add85ae21ad7054524d387",
+        697833,
+        "vendor"
+      ],
+      "onnx/decoder_model_merged_q4f16.onnx_data": [
+        "e3459410bf09b756150fb590778f09a52dda85ca1426f65ecac18192fac18b91",
+        435777536,
+        "vendor"
+      ],
+      "onnx/embed_tokens_q4.onnx": [
+        "8773dcf4858f855bfce13def4356ca17e0bc516a477154496b6ffb6dd6d084dc",
+        857,
+        "vendor"
+      ],
+      "onnx/embed_tokens_q4.onnx_data": [
+        "9210b1d26eb14136d3522584d17da14cc5f4b82b6f5607e6d80d59424a8cbe99",
+        162897920,
+        "vendor"
+      ],
+      "onnx/embed_tokens_q4f16.onnx": [
+        "8218531ac44ae9978d50647f1d907c53c308f758514b992504238c77843c254d",
+        1064,
+        "vendor"
+      ],
+      "onnx/embed_tokens_q4f16.onnx_data": [
+        "ec4a1f13ff942653b52000a7a0ec40504110d8be9a0ecab2da4d3063588ed563",
+        147005440,
+        "vendor"
+      ],
+      "onnx/vision_encoder_q4.onnx": [
+        "9b62022e77de4b22ca0bbc4453083c0cdeb8f967ccf13931d4c24c6e7c776177",
+        185278,
+        "vendor"
+      ],
+      "onnx/vision_encoder_q4.onnx_data": [
+        "98aebedf02fc5414fd1c7f06a6580b42e272600ace9ecd33bfbc479a0c541c64",
+        68267008,
+        "vendor"
+      ],
+      "onnx/vision_encoder_q4f16.onnx": [
+        "1e76d0c16c1c196e7e6f33053284369e0bc82b10bdc2f14bdf103f86ae5eb11a",
+        213118,
+        "vendor"
+      ],
+      "onnx/vision_encoder_q4f16.onnx_data": [
+        "0847376fcef41cb3874a21f0eb1b75428502537e16f360bdbf854e71ef552319",
+        61919744,
+        "vendor"
+      ],
+      "preprocessor_config.json": [
+        "6a970fd06f30e6943b3e2c14d5d3b42d49b06cf99b99103d56689bef462d90f8",
+        336,
+        "measured"
+      ],
+      "processor_config.json": [
+        "14932921ca485d458a04dafd8069fbb0a4505622a48208d19ed247115801385b",
+        1300,
+        "measured"
+      ],
+      "tokenizer.json": [
+        "89da80cc6689bef4d90cc1028249436975ffb0814618f1d93c65310e05801a9b",
+        19226111,
+        "vendor"
+      ],
+      "tokenizer_config.json": [
+        "5dcac2c1306b11d1e18ec4c024a174bded2ca3178ce87b0aa590711696407f3d",
+        10069,
+        "measured"
+      ]
+    }
+  },
+  "onnx-community/Qwen3.5-2B-ONNX": {
+    "revision": "315216e893038beefcc6eba41ac168913dd0d879",
+    "files": {
+      "config.json": [
+        "b028de63b0ed8b37107acaaf1475d40d6d4feb5721153674e7d1d0bdbfd0f258",
+        2993,
+        "measured"
+      ],
+      "generation_config.json": [
+        "dc0cbe66543f310896469b7b1448af792f403293a1080baaf04d586c57b23e48",
+        248,
+        "measured"
+      ],
+      "onnx/decoder_model_merged_q4.onnx": [
+        "33f9c1311878df2140e7286f76d9e3acb29d77d91f724210674b0b63d8330df5",
+        885982,
+        "vendor"
+      ],
+      "onnx/decoder_model_merged_q4.onnx_data": [
+        "c6f4807e1287961a354b0bc6f8d4c68c658f707a9541e771a297dfefaf4a1e14",
+        1209126912,
+        "vendor"
+      ],
+      "onnx/decoder_model_merged_q4f16.onnx": [
+        "aff64289c18b527ee16963444be405d08e7211c4fdca6f3fe53d9d4586703bf7",
+        1046438,
+        "vendor"
+      ],
+      "onnx/decoder_model_merged_q4f16.onnx_data": [
+        "e0d1375a8d30aa7db927ce05c60c4134345dca61150acdf05b9822bc06c7e54b",
+        1089777664,
+        "vendor"
+      ],
+      "onnx/embed_tokens_q4.onnx": [
+        "0255dd844858758f452d9678f1e2c91db178f21b7da254d29b12e7fe3d23e305",
+        857,
+        "vendor"
+      ],
+      "onnx/embed_tokens_q4.onnx_data": [
+        "9a6404d9b1c79ffc038d5c28deec04d419efb4594125453c991be38b4522ecb6",
+        325795840,
+        "vendor"
+      ],
+      "onnx/embed_tokens_q4f16.onnx": [
+        "802a072ff21f540eda7f343aa71dbb0354c8859caaf34f09b3bf8117725d7de8",
+        1064,
+        "vendor"
+      ],
+      "onnx/embed_tokens_q4f16.onnx_data": [
+        "650aa8eb39b7404ca2c908d78243c82b6fd88321feeb8fca175745806c6b3a81",
+        294010880,
+        "vendor"
+      ],
+      "onnx/vision_encoder_q4.onnx": [
+        "7ccbf866b2e0d0c59272c741715fd78764c8777f1063efe070d420191255c9fe",
+        338758,
+        "vendor"
+      ],
+      "onnx/vision_encoder_q4.onnx_data": [
+        "0ea0ab9559904e1e5150a0ca194136922c6b8f1dfaaa44cc5e174ca59b231bb3",
+        217952256,
+        "vendor"
+      ],
+      "onnx/vision_encoder_q4f16.onnx": [
+        "805dd77fc1501ce100574dd81d9181f9ce95def7f25c52fda99a5cbb9b691ae9",
+        393718,
+        "vendor"
+      ],
+      "onnx/vision_encoder_q4f16.onnx_data": [
+        "c54ed06141904a99fa05a9ffaf460ee05441d50dde54f784ec2ae71a43c58314",
+        196945920,
+        "vendor"
+      ],
+      "preprocessor_config.json": [
+        "6a970fd06f30e6943b3e2c14d5d3b42d49b06cf99b99103d56689bef462d90f8",
+        336,
+        "measured"
+      ],
+      "processor_config.json": [
+        "14932921ca485d458a04dafd8069fbb0a4505622a48208d19ed247115801385b",
+        1300,
+        "measured"
+      ],
+      "tokenizer.json": [
+        "89da80cc6689bef4d90cc1028249436975ffb0814618f1d93c65310e05801a9b",
+        19226111,
+        "vendor"
+      ],
+      "tokenizer_config.json": [
+        "5dcac2c1306b11d1e18ec4c024a174bded2ca3178ce87b0aa590711696407f3d",
+        10069,
+        "measured"
+      ]
+    }
+  },
+  "onnx-community/Janus-Pro-1B-ONNX": {
+    "revision": "04efdf2e36cb07a034b0d94f7322356b292f0418",
+    "files": {
+      "config.json": [
+        "211520b35aa61bbc07db2cbdc9584abceb2b19d26ae5219998ad50037d6a9d71",
+        1888,
+        "measured"
+      ],
+      "generation_config.json": [
+        "44328aebd31137f591cce9bf3c82a290785e18cb293e99f2410de52b78f04066",
+        167,
+        "measured"
+      ],
+      "onnx/gen_head_fp16.onnx": [
+        "59563c2c872555def6959653ad078bfe93d3484f6f9e692e25160ac2dadf4eae",
+        75536078,
+        "vendor"
+      ],
+      "onnx/gen_img_embeds_fp16.onnx": [
+        "1501cac82ce8d4b26b27af5f9f993b1575e27a42a09d07ac508feaebb79aedde",
+        8695058,
+        "vendor"
+      ],
+      "onnx/image_decode.onnx": [
+        "5395223c9212df6dca1f29a540f7c5c78971c0d2ee7a3ac88a4e8f5f2b227fb8",
+        170460651,
+        "vendor"
+      ],
+      "onnx/language_model_q4f16.onnx": [
+        "bda78684bd85d4beda5558179e2a5da960f13969f111a8024f75be11cdef9a61",
+        698231365,
+        "vendor"
+      ],
+      "onnx/lm_head_fp16.onnx": [
+        "215ccbdb0efd6067e68b3057ba798802727d36795b064fd95dea5a4c79f8a733",
+        419430700,
+        "vendor"
+      ],
+      "onnx/prepare_inputs_embeds_q4.onnx": [
+        "380c548a75687004c47f7a988f474d03d052b2154292e2a4d001d74d4d2cc845",
+        1038802881,
+        "vendor"
+      ],
+      "preprocessor_config.json": [
+        "4dae4dc1bda762bdc84b887b2d3339f21935a15ff716b3049490d96935f7f12a",
+        346,
+        "measured"
+      ],
+      "processor_config.json": [
+        "0e9cc77ac444a91691215ac4e61d2c832b25c44ab006f1b7c85b91880478c5c4",
+        288,
+        "measured"
+      ],
+      "special_tokens_map.json": [
+        "0db13daead5880bf635018dd15996e4dbe7b4333860794cee2b5d6559edaecae",
+        344,
+        "measured"
+      ],
+      "tokenizer.json": [
+        "cd187abdb6927a04ff0214b2d3fa05f4131de66298c8b3b75fbc25ce5f7faff2",
+        4718995,
+        "measured"
+      ],
+      "tokenizer_config.json": [
+        "e72af0754f6460a71590afaae8e9666e709eabc35cd2a68fcd2a349f06bbd53e",
+        1355,
+        "measured"
+      ]
+    }
+  },
+  "ggml-org/gemma-4-E2B-it-GGUF": {
+    "revision": "2a8538c2e2d4687953a86c422c7c623cfd022880",
+    "files": {
+      "gemma-4-E2B-it-Q4_0.gguf": [
+        "8e30dff3ac4c8434c49a7036fa15564bdbb6044e42bf04550bf1a096ad7e6a52",
+        2841481184,
+        "vendor"
+      ]
+    }
+  },
+  "ggml-org/Qwen3.5-0.8B-GGUF": {
+    "revision": "1c0b5292de5ccd62235595d1557c0d70d46c3d9d",
+    "files": {
+      "Qwen3.5-0.8B-Q4_0.gguf": [
+        "57d1997790d1744fba5b40a7317df71ea5e2acee28c47e78f0cce39c0703f8cf",
+        563036064,
         "vendor"
       ]
     }

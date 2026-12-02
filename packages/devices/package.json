@@ -1,6 +1,6 @@
 {
   "name": "@hackbuild/devices",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "description": "Provider ladders for onnxruntime-web and transformers.js: rung builders, session and pipeline factories for the models hub, runtime loading with pinned CDN fallbacks, thread and proxy setup, progress merging.",
   "type": "module",
   "license": "MIT",
@@ -34,7 +34,7 @@
   },
   "dependencies": {
     "@hackbuild/ai-env": "0.1.2",
-    "@hackbuild/models": "0.2.4",
+    "@hackbuild/models": "0.2.5",
     "@hackbuild/weights": "0.1.4"
   }
 }

@@ -36,7 +36,7 @@ function applyForm(form: ImageForm, o: Omit<GenerateOptions, "run">): Omit<Gener
 Clamp a request to what the form allows, with the form's defaults.
 
 ```ts
-function attachImagegen(hub: Hub): void
+function attachImagegen(hub: Hub, tjs?: { loader(capability: string, fn: (ctx: JanusLoadContext) => Promise<unknown>): void }): void
 ```
 
 Add the image records to the hub's registry.
@@ -120,6 +120,7 @@ interface Generated {
   ms: { text: number; unet: number; vae: number };
   rgba: Uint8ClampedArray;
   seed: number;
+  seeded?: boolean;
   width: number;
 }
 ```
@@ -159,7 +160,7 @@ interface ImageForm {
   negative: boolean;
   note: string;
   pad?: number;
-  pipeline?: "sd" | "sdxl";
+  pipeline?: "sd" | "sdxl" | "janus";
   sizes: number[];
   spacing: Spacing;
   steps: { default: number; max: number; min: number };
@@ -211,6 +212,31 @@ type ImagegenRecord = ModelRecord & { form: ImageForm }
 A models hub record with the ImageForm for its model.
 
 ```ts
+function janusImageLoader(ctx: JanusLoadContext): Promise<JanusModel>
+```
+
+The transformers.js loader for Janus image records, registered by `attachImagegen(hub, tjs)` as "imagegen.janus".
+
+```ts
+interface JanusLoadContext {
+  options: Record<string, unknown>;
+  record: ModelRecord;
+  tjs: Record<string, unknown>;
+}
+```
+
+The parts of a transformers.js load context the Janus loader reads (the devices provider passes more).
+
+```ts
+interface JanusModel {
+  dispose?(): unknown;
+  draw(prompt: string, o?: { onToken?: (done: number, total: number) => void; signal?: AbortSignal }): Promise<Generated>;
+}
+```
+
+A loaded Janus model that draws from a prompt.
+
+```ts
 function leadingTimesteps(steps: number, train?: number, offset?: number): number[]
 ```
 
@@ -253,6 +279,12 @@ function padIds2(ids: ArrayLike<number>, pad?: number): Int32Array
 ```
 
 CLIP ids for the second encoder: up to the first end token, then `pad` to 77.
+
+```ts
+function rgbaOf(img: RawImageLike): Uint8ClampedArray
+```
+
+RGB or RGBA pixels from transformers.js as RGBA.
 
 ```ts
 type Rng = () => number

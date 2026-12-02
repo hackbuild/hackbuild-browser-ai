@@ -2061,7 +2061,7 @@ Pinned CDN modules jobLoader imports at load time.
 | ------ | ------ |
 | <a id="property-bellows-1"></a> `bellows` | readonly \[`"https://cdn.jsdelivr.net/npm/bellows-voice@0.8.0/engine/+esm"`\] |
 | <a id="property-kokoro-1"></a> `kokoro` | readonly \[`"https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/+esm"`\] |
-| <a id="property-webllm-1"></a> `webllm` | readonly \[`"https://esm.run/@mlc-ai/web-llm@0.2.84"`, `"https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.84/+esm"`\] |
+| <a id="property-webllm-1"></a> `webllm` | readonly \[`"https://esm.run/@mlc-ai/web-llm@0.2.89"`, `"https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.89/+esm"`\] |
 
 ## Functions
 

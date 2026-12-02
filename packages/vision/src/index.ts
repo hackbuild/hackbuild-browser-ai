@@ -16,9 +16,11 @@ export type {
   Vlm,
   Instance,
 } from "./types.js";
-export { VISION_RECORDS, PICKER_RECORDS, MP_MODELS, mediapipeLadder, faceApiRecord, yoloRecord } from "./records.js";
+export { VISION_RECORDS, PICKER_RECORDS, ENDPOINT_RECORDS, MP_MODELS, mediapipeLadder, faceApiRecord, yoloRecord } from "./records.js";
 export { attachVision, depth, detect, detectAt, segmentEverything, ensureRecord, segment, landmarks, landmarkChain, caption, ask, type CallOptions } from "./api.js";
 export { depthLoader, vlmLoader, samLoader, depthFromOutput } from "./loaders.js";
+export { janusLoader, janusTurn } from "./janus.js";
+export { endpointVlm, endpointVisionProvider, endpointBody, imageUrl, type EndpointVlmOptions } from "./endpoint.js";
 export { mediapipeProvider, loadTasksVision, tasksVisionUrls, tasksVisionWasm, TASKS_VISION, type TasksVision, type MediapipeProviderOptions } from "./mediapipe.js";
 export { faceApiProvider, type FaceApi } from "./faceapi.js";
 export { yoloDetector, decodeYolo, decodeYoloEnd2End, isEnd2End, DETECT_SIZES, type DetectSize, letterboxParams, letterboxTensor, nms, iou, detectCadenceMs, COCO_LABELS, type Letterbox } from "./yolo.js";

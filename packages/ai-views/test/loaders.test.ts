@@ -62,6 +62,42 @@ describe("jobLoader", () => {
     expect(Math.min(...d.data)).toBeCloseTo(0);
   });
 
+  it("runs janus-pro for both its jobs, with no clip tokenizer", async () => {
+    // no AutoTokenizer here: fetching a clip tokenizer for janus would throw
+    const tjs = {
+      env: {},
+      RawImage: { read: async (x: unknown) => x },
+      AutoProcessor: {
+        from_pretrained: async () =>
+          Object.assign(async () => ({ input_ids: { data: [1, 2], dims: [1, 2] } }), { num_image_tokens: 4, batch_decode: () => [" a mug "] }),
+      },
+      MultiModalityCausalLM: {
+        from_pretrained: async () => ({
+          generate: async () => ({ data: [], dims: [1, 3] }),
+          generate_images: async () => [{ width: 1, height: 1, channels: 3, data: [9, 8, 7] }],
+        }),
+      },
+    };
+    const modules = { transformers: async () => tjs };
+    const see = jobRecords("vision").find((r) => r.id === "janus-pro-1b-vision")!;
+    const ask = (await jobLoader("vision", { env: ENV, store: store(), modules })(see, ctx())) as (i: unknown, q?: string) => Promise<string>;
+    expect(await ask({ width: 1, height: 1 }, "what is it")).toBe("a mug");
+    const draw = jobRecords("image").find((r) => r.id === "janus-pro-1b")!;
+    const job = (await jobLoader("image", { env: ENV, store: store(), modules })(draw, ctx())) as { make(o: { prompt: string }): Promise<{ rgba: Uint8ClampedArray }> };
+    expect([...(await job.make({ prompt: "a mug" })).rgba]).toEqual([9, 8, 7, 255]);
+  });
+
+  it("loads a webllm rung's own build: the q4f32 one where shader-f16 is missing", async () => {
+    const made: string[] = [];
+    const webllm = {
+      prebuiltAppConfig: { model_list: [] },
+      CreateMLCEngine: async (id: string) => (made.push(id), { chat: { completions: { create: async () => ({ async *[Symbol.asyncIterator]() {} }) } } }),
+    };
+    const r = jobRecords("chat").find((x) => x.id === "qwen3.5-2b-mlc")!;
+    await jobLoader("chat", { env: { ...ENV, f16: false } as Env, store: store(), modules: { webllm: async () => webllm } })(r, ctx());
+    expect(made).toEqual(["Qwen3.5-2B-q4f32_1-MLC"]);
+  });
+
   it("loads a webllm model from the module it is given", async () => {
     const made: string[] = [];
     const webllm = {

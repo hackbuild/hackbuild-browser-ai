@@ -1151,7 +1151,7 @@ interface RunResult {
 What a transcriber returns: segments, dropped lines, duration, language and model.
 
 ```ts
-const RUNTIME_URLS: { readonly bellows: readonly ["https://cdn.jsdelivr.net/npm/bellows-voice@0.8.0/engine/+esm"]; readonly kokoro: readonly ["https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/+esm"]; readonly webllm: readonly ["https://esm.run/@mlc-ai/web-llm@0.2.84", "https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.84/+esm"] }
+const RUNTIME_URLS: { readonly bellows: readonly ["https://cdn.jsdelivr.net/npm/bellows-voice@0.8.0/engine/+esm"]; readonly kokoro: readonly ["https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/+esm"]; readonly webllm: readonly ["https://esm.run/@mlc-ai/web-llm@0.2.89", "https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.89/+esm"] }
 ```
 
 Pinned CDN modules jobLoader imports at load time.

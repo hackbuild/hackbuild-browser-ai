@@ -1,6 +1,6 @@
 {
   "name": "@hackbuild/vision",
-  "version": "0.2.4",
+  "version": "0.3.0",
   "description": "Perception through the models hub: depth (Depth Anything V2 small), detection (MediaPipe EfficientDet, YOLO v8 external and v10 at three sizes), segmentation (prompted SAM, FastSAM segment everything, selection rasterisers, no model auto masks, per instance export), face, hand and pose landmarks with a fallback chain, captions and questions through small VLMs, a webcam loop helper and a result cache.",
   "type": "module",
   "license": "MIT",
@@ -38,8 +38,8 @@
   },
   "dependencies": {
     "@hackbuild/ai-env": "0.1.2",
-    "@hackbuild/models": "0.2.4",
-    "@hackbuild/devices": "0.1.6",
+    "@hackbuild/models": "0.2.5",
+    "@hackbuild/devices": "0.1.7",
     "@hackbuild/weights": "0.1.4"
   },
   "peerDependencies": {

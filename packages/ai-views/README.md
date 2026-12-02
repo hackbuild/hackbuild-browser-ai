@@ -2,7 +2,7 @@
 
 Put a model picker, a chat, a transcriber, a mask studio or a camera frame on your page, drawn with the hackbuild-ui stylesheet, as custom elements or Vue components.
 
-[![npm](https://img.shields.io/npm/v/@hackbuild/ai-views)](https://www.npmjs.com/package/@hackbuild/ai-views) [![licence MIT](https://img.shields.io/badge/licence-MIT-blue)](../../LICENSE) ![gzip 21.6 kB measured](https://img.shields.io/badge/gzip-21.6%20kB-blue) ![types included](https://img.shields.io/badge/types-included-blue)
+[![npm](https://img.shields.io/npm/v/@hackbuild/ai-views)](https://www.npmjs.com/package/@hackbuild/ai-views) [![licence MIT](https://img.shields.io/badge/licence-MIT-blue)](../../LICENSE) ![gzip 21.7 kB measured](https://img.shields.io/badge/gzip-21.7%20kB-blue) ![types included](https://img.shields.io/badge/types-included-blue)
 
 Browser status: no model run of this package has been verified in a real browser yet.
 
@@ -254,9 +254,9 @@ Changes are in the repository [CHANGELOG](../../CHANGELOG.md). Code is MIT ([LIC
 
 | file | gzip (measured) | ceiling |
 |---|---|---|
-| `dist/index.js` (main entry, imports external) | 21,601 bytes | 22,681 bytes |
-| `dist/single/elements.iife.js` (single file build) | 101,296 bytes | 106,360 bytes |
+| `dist/index.js` (main entry, imports external) | 21,695 bytes | 22,779 bytes |
+| `dist/single/elements.iife.js` (single file build) | 104,791 bytes | 110,030 bytes |
 
-Measured 2026-12-01 by `node tools/lint-packages.mjs` (gzip level 9) from the packed
+Measured 2026-12-02 by `node tools/lint-packages.mjs` (gzip level 9) from the packed
 tarball. Generated from `tools/size-budget.json`; CI fails when a file moves more than
 5 percent from its row.

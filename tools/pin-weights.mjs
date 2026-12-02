@@ -54,6 +54,11 @@ export const REPOS = [
   ["mradermacher/Llama-3.2-3B-Instruct-uncensored-GGUF", /\.Q4_K_M\.gguf$/],
   ["mradermacher/Huihui-Qwen3.5-2B-abliterated-GGUF", /\.Q4_K_M\.gguf$/],
   ["mradermacher/Huihui-Qwen3.5-0.8B-abliterated-GGUF", /\.Q4_K_M\.gguf$/],
+  ["ggml-org/gemma-4-E2B-it-GGUF", /^gemma-4-E2B-it-Q4_0\.gguf$/],
+  ["ggml-org/Qwen3.5-0.8B-GGUF", /^Qwen3\.5-0\.8B-Q4_0\.gguf$/],
+  ["onnx-community/Qwen3.5-0.8B-ONNX-OPT", /(q4f16|q4)\.onnx|\.json$/],
+  ["onnx-community/Qwen3.5-2B-ONNX", /(q4f16|q4)\.onnx|\.json$/],
+  ["onnx-community/Janus-Pro-1B-ONNX", /(prepare_inputs_embeds_q4|language_model_q4f16|lm_head_fp16|gen_head_fp16|gen_img_embeds_fp16|image_decode)\.onnx|\.json$/],
   ["Felladrin/gguf-sharded-UD-Q4_K_XL-Phi-4-mini-reasoning", /\.gguf$/],
 ];
 

@@ -2,7 +2,7 @@
 
 Describe each model once, with its runtime, device ladder, size and weight licence, and let a hub load the one that fits this machine.
 
-[![npm](https://img.shields.io/npm/v/@hackbuild/models)](https://www.npmjs.com/package/@hackbuild/models) [![licence MIT](https://img.shields.io/badge/licence-MIT-blue)](../../LICENSE) ![gzip 44.3 kB measured](https://img.shields.io/badge/gzip-44.3%20kB-blue) ![types included](https://img.shields.io/badge/types-included-blue)
+[![npm](https://img.shields.io/npm/v/@hackbuild/models)](https://www.npmjs.com/package/@hackbuild/models) [![licence MIT](https://img.shields.io/badge/licence-MIT-blue)](../../LICENSE) ![gzip 46.8 kB measured](https://img.shields.io/badge/gzip-46.8%20kB-blue) ![types included](https://img.shields.io/badge/types-included-blue)
 
 Browser status: model runs through this package's hub have been verified in a real browser on the vision and transcribe pages: Depth Anything v2 small on webgpu and wasm, also under the hub's frame budget schedule, LFM2-VL 450M, EfficientDet Lite0, SlimSAM 77, SmolVLM 256M and whisper-base.en. That was one automated pass in Chrome 150 on an Apple M1 that nobody has looked at. The rest has not run, including every `CATALOG` ladder.
 
@@ -218,6 +218,7 @@ Changes are in the repository [CHANGELOG](../../CHANGELOG.md). Code is MIT ([LIC
 
 | date | check | result |
 |---|---|---|
+| 2026-12-02 | the new chat records on real weights through @hackbuild/chat's WebLLM driver with web-llm 0.2.89, headless Chrome 150 on an Apple M1 | gemma-4-e2b-it-mlc (2700 MiB): load 61.3 s, a one sentence answer in 9.0 s; qwen3.5-2b-mlc q4f16: load 24.4 s, a plain answer in 4.5 s; qwen3.5-0.8b-mlc: q4f16 answered "im ... a soldering iron for junction?", q4f32 a plain sentence, so q4f32 leads its ladder (all measured). The two GGUF records (gemma-4-e2b-it-gguf, qwen3.5-0.8b-gguf) were not run here. |
 | 2026-11-22 | `npx vitest run packages/models` under Node 22.18.0 | 20 tests pass: catalog licences and ladders, licence refusal, rung filtering for webgpu, shader-f16 and Prompt API, the ORT ladder order, error classification on logged runtime strings, ladder walk and stop, routing by capability, device, size and budget, load reuse across concurrent `use`, budget eviction oldest idle first, refusal when busy models fill the budget, priority order with one job at a time, abort of a waiter, the serial chain, gpu lock for webgpu models only, stub mode, and run scheduling with a fake clock: minimum interval wait and skip, idle wait, frame budget skip and defer limit, busy counts, listeners and re-entry skip |
 | 2026-11-24 | `test/fit.test.ts` | pass: catalogue facts valid on every row, budget fallback, share and cpu cap, each fit word, preset picks and computed totals with the weakest source word, GGUF name facts; every suite chat row present with a measured size, group and label; censorship matching the repo words; every GGUF file pinned with its SHA-256 (the hub's LFS oid, vendor) |
 | 2026-11-24 | `test/defaults.test.ts` | pass: fallback and cpu budgets in the reasons, largest stored fit, the 1.5 times offer rule, smallest stored with the slow warning, the empty pick with an offer that fits storage, determinism, offers from the start group only, and `onLoad` phases for two listeners, a ladder fallback, a failure and a throwing listener |
@@ -236,9 +237,9 @@ Changes are in the repository [CHANGELOG](../../CHANGELOG.md). Code is MIT ([LIC
 
 | file | gzip (measured) | ceiling |
 |---|---|---|
-| `dist/index.js` (main entry, imports external) | 44,252 bytes | 46,464 bytes |
-| `dist/single/index.iife.js` (single file build) | 43,788 bytes | 45,977 bytes |
+| `dist/index.js` (main entry, imports external) | 46,788 bytes | 49,127 bytes |
+| `dist/single/index.iife.js` (single file build) | 46,308 bytes | 48,623 bytes |
 
-Measured 2026-12-01 by `node tools/lint-packages.mjs` (gzip level 9) from the packed
+Measured 2026-12-02 by `node tools/lint-packages.mjs` (gzip level 9) from the packed
 tarball. Generated from `tools/size-budget.json`; CI fails when a file moves more than
 5 percent from its row.

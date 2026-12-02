@@ -29,7 +29,7 @@ import type { RunResult, Transcriber } from "./transcribe.js";
 
 /** Pinned CDN modules jobLoader imports at load time. */
 export const RUNTIME_URLS = {
-  webllm: ["https://esm.run/@mlc-ai/web-llm@0.2.84", "https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.84/+esm"],
+  webllm: ["https://esm.run/@mlc-ai/web-llm@0.2.89", "https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.89/+esm"],
   bellows: ["https://cdn.jsdelivr.net/npm/bellows-voice@0.8.0/engine/+esm"],
   kokoro: ["https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/+esm"],
 } as const;
@@ -146,6 +146,9 @@ async function makeRuntime(o: JobLoaderOptions): Promise<Runtime> {
   tjs.loader("vision.caption", vision.vlmLoader);
   tjs.loader("vision.ask", vision.vlmLoader);
   tjs.loader("segment", vision.samLoader);
+  // janus-pro: one model that reads pictures (vision) and draws them (imagegen)
+  tjs.loader("vision.janus", vision.janusLoader);
+  tjs.loader("imagegen.janus", async (ctx) => (await import("@hackbuild/imagegen")).janusImageLoader(ctx));
   tjs.loader("chat", async (ctx) => {
     const { createEngine } = await import("@hackbuild/chat");
     const generator = await ctx.tjs.pipeline!("text-generation", ctx.record.source.modelId ?? ctx.record.id, ctx.options);
@@ -182,7 +185,8 @@ async function makeRuntime(o: JobLoaderOptions): Promise<Runtime> {
 async function webllmFactory(ctx: FactoryContext, m: RuntimeModules): Promise<ChatEngine> {
   const w = await import("@hackbuild/chat/webllm");
   const mod = (await (m.webllm ?? (() => importEsm(RUNTIME_URLS.webllm)))()) as Parameters<typeof w.loadWebLLM>[0]["module"];
-  const id = ctx.record.source.modelId ?? ctx.record.id;
+  const rungId = ctx.rung.options?.modelId;
+  const id = typeof rungId === "string" ? rungId : (ctx.record.source.modelId ?? ctx.record.id);
   return w.loadWebLLM({
     module: mod,
     modelId: id,
@@ -363,7 +367,8 @@ async function adapt(job: Job, rec: ModelRecord, value: unknown, rt: Runtime, ct
     case "image": {
       const g = await import("@hackbuild/imagegen");
       const gen = await g.loadImagegen(hub, { id: rec.id }, { ...(ctx.signal ? { signal: ctx.signal } : {}) });
-      const tokenize = await clipTokenizer(rt, gen.form.tokenizer);
+      // janus reads the prompt with its own processor, so no clip tokenizer is fetched for it
+      const tokenize: ClipTokenize = gen.form.pipeline === "janus" ? async () => new Int32Array(0) : await clipTokenizer(rt, gen.form.tokenizer);
       const job: ImageJob = Object.assign(gen, { tokenize, make: (o: FormOptions) => gen.generate(tokenize, o) });
       return job;
     }

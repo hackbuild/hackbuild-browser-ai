@@ -20,7 +20,7 @@ class T {
 describe("records and forms", () => {
   test("two records, each with a form the select can render", () => {
     expect(IMAGEGEN_RECORDS.map((r) => r.id)).toEqual(["sd-turbo", "sd-1.5"]);
-    expect(IMAGEGEN_PICKER_RECORDS.map((r) => r.id)).toEqual(["sdxl-turbo"]);
+    expect(IMAGEGEN_PICKER_RECORDS.map((r) => r.id)).toEqual(["sdxl-turbo", "janus-pro-1b"]);
     expect(formOf(IMAGEGEN_PICKER_RECORDS[0]!)?.steps.default).toBe(1);
     const [turbo, sd15] = IMAGEGEN_RECORDS.map((r) => formOf(r)!);
     expect(turbo).toMatchObject({ steps: { min: 1, max: 4, default: 2 }, guidance: null, negative: false, sizes: [512], spacing: "trailing" });

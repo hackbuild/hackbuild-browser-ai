@@ -1,6 +1,6 @@
 {
   "about": "gzip level 9 bytes (measured) per published file; CI fails when a file moves more than 5 percent from its row. Rewrite with node tools/lint-packages.mjs --update-budget after a reviewed change.",
-  "measured": "2026-12-01",
+  "measured": "2026-12-02",
   "margin": 0.05,
   "packages": {
     "@hackbuild/act": {
@@ -13,7 +13,7 @@
     },
     "@hackbuild/ai-elements": {
       "main: dist/index.js bundled": 582,
-      "dist/single/index.iife.js": 94387
+      "dist/single/index.iife.js": 97894
     },
     "@hackbuild/ai-env": {
       "main: dist/index.js bundled": 6442,
@@ -45,15 +45,15 @@
     },
     "@hackbuild/devices": {
       "main: dist/index.js bundled": 7127,
-      "dist/single/index.iife.js": 37759
+      "dist/single/index.iife.js": 39690
     },
     "@hackbuild/embed": {
       "main: dist/index.js bundled": 6779,
-      "dist/single/index.iife.js": 34426
+      "dist/single/index.iife.js": 36495
     },
     "@hackbuild/imagegen": {
-      "main: dist/index.js bundled": 8767,
-      "dist/single/index.iife.js": 8491
+      "main: dist/index.js bundled": 10151,
+      "dist/single/index.iife.js": 9774
     },
     "@hackbuild/listen": {
       "main: dist/index.js bundled": 7258,
@@ -69,8 +69,8 @@
       "dist/single/index.iife.js": 14266
     },
     "@hackbuild/models": {
-      "main: dist/index.js bundled": 44252,
-      "dist/single/index.iife.js": 43788
+      "main: dist/index.js bundled": 46788,
+      "dist/single/index.iife.js": 46308
     },
     "@hackbuild/notes": {
       "main: dist/index.js bundled": 5533,
@@ -82,7 +82,7 @@
     },
     "@hackbuild/stems": {
       "main: dist/index.js bundled": 2369,
-      "dist/single/index.iife.js": 30986
+      "dist/single/index.iife.js": 33141
     },
     "@hackbuild/structured": {
       "main: dist/index.js bundled": 9278,
@@ -93,8 +93,8 @@
       "dist/single/index.iife.js": 18352
     },
     "@hackbuild/vision": {
-      "main: dist/index.js bundled": 29500,
-      "dist/single/index.iife.js": 60623
+      "main: dist/index.js bundled": 32443,
+      "dist/single/index.iife.js": 65398
     },
     "@hackbuild/weights": {
       "main: dist/index.js bundled": 9984,
@@ -105,8 +105,8 @@
       "dist/single/index.iife.js": 5978
     },
     "@hackbuild/ai-views": {
-      "main: dist/index.js bundled": 21601,
-      "dist/single/elements.iife.js": 101296
+      "main: dist/index.js bundled": 21695,
+      "dist/single/elements.iife.js": 104791
     }
   }
 }

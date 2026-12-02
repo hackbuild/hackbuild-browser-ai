@@ -65,6 +65,8 @@ export interface Generated {
   /** RGBA, ready for new ImageData(rgba, width, height). */
   rgba: Uint8ClampedArray;
   seed: number;
+  /** False when the model samples with its own random numbers (Janus): `seed` is 0 then and repeats nothing. */
+  seeded?: boolean;
   ms: { text: number; unet: number; vae: number };
 }
 

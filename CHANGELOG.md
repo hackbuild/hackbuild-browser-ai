@@ -4,6 +4,42 @@ Versions follow semver per package; each package is published to npm under @hack
 
 ## 0.1.0 (unreleased)
 
+### Janus-Pro, Gemma 4 and Qwen3.5, 2026-12-02
+
+- vision 0.3.0: Qwen3.5 0.8B and 2B as picker records on the existing
+  transformers.js VLM loader (Qwen publishes no separate Qwen3.5-VL;
+  every Qwen3.5 takes images), with pictures resized to 768 px on the
+  long side first (quirk `maxImageSide`; a 12 MP photo was about 11.8k
+  image tokens, review). Janus-Pro 1B reads pictures through its own
+  loader (`janusLoader`, MultiModalityCausalLM). `endpointVlm` and
+  `endpointVisionProvider` ask an OpenAI style endpoint with image_url
+  parts; `ENDPOINT_RECORDS` hold Janus-Pro-7B (llama-server with its
+  vision projector; 7B is over 4 GB at q4, so it runs off the tab),
+  gemma4:e4b and qwen3.5:9b (Ollama). The key never reaches an error
+  message, a VideoFrame's display size is read, records that are not
+  vision go to the hub's other remote factory, and ask and caption pass
+  the caller's signal into the model (review).
+- imagegen 0.3.0: Janus-Pro 1B draws 384 pixel pictures (pipeline
+  "janus", `janusImageLoader`); it stops between tokens on the signal,
+  counts only generated tokens and reports `seeded: false`, since the
+  runtime samples on its own (review).
+- models 0.2.5: Gemma 4 E2B on WebLLM (0.2.86 or later lists it) and as
+  ggml-org's GGUF, Qwen3.5 0.8B and 2B on WebLLM and 0.8B as GGUF. The
+  0.8B WebLLM record tries q4f32 first: q4f16 answered "im ... a
+  soldering iron for junction?" on an Apple M1 (measured).
+- ai-views 0.1.19: loads WebLLM 0.2.89, registers both Janus loaders,
+  fetches no CLIP tokenizer for Janus, and a WebLLM rung's own build id
+  wins, so the q4f32 fallback loads the q4f32 build (review).
+- Real runs on an Apple M1, headless Chrome 150 (research probe
+  new-models.mjs, measured): Qwen3.5 0.8B vision 22.9 s with the load,
+  then 1.2 s; Janus-Pro 1B vision 76.9 s, then 21.2 s, and a picture in
+  33.0 s after a 57.2 s load; Gemma 4 E2B vision 160.5 s, then 9.8 s;
+  Gemma 4 E2B chat load 61.3 s, answer 9.0 s; Qwen3.5 2B chat load
+  24.4 s, answer 4.5 s. The GGUF records and the endpoint records were
+  not run against real weights or servers here.
+- devices, embed, listen, notes, speak, stems, transcribe and
+  ai-elements move pins.
+
 ### chat takes any newer WebLLM, 2026-12-01
 
 - chat 0.1.4: the optional peer is `@mlc-ai/web-llm >=0.2.84`; 0.1.3

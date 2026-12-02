@@ -2,7 +2,7 @@
 
 Generate an image from a prompt in your tab with SD-Turbo, SD 1.5 or SDXL-Turbo on onnxruntime-web WebGPU, seeded so the same seed gives the same start.
 
-[![npm](https://img.shields.io/npm/v/@hackbuild/imagegen)](https://www.npmjs.com/package/@hackbuild/imagegen) [![licence MIT](https://img.shields.io/badge/licence-MIT-blue)](../../LICENSE) ![gzip 8.8 kB measured](https://img.shields.io/badge/gzip-8.8%20kB-blue) ![types included](https://img.shields.io/badge/types-included-blue)
+[![npm](https://img.shields.io/npm/v/@hackbuild/imagegen)](https://www.npmjs.com/package/@hackbuild/imagegen) [![licence MIT](https://img.shields.io/badge/licence-MIT-blue)](../../LICENSE) ![gzip 10.2 kB measured](https://img.shields.io/badge/gzip-10.2%20kB-blue) ![types included](https://img.shields.io/badge/types-included-blue)
 
 Browser status: no model run of this package has been verified in a real browser yet.
 
@@ -203,6 +203,7 @@ Changes are in the repository [CHANGELOG](../../CHANGELOG.md). Code is MIT ([LIC
 
 | date | check | result |
 |---|---|---|
+| 2026-12-02 | janus-pro-1b on real weights (2304 MiB), headless Chrome 150 on an Apple M1, research probe new-models.mjs, "a red apple on a white table, photo" | a 384 by 384 picture of a red apple on a white plate: load 57.2 s, draw 33.0 s (measured). The seed does not repeat a picture; transformers.js samples on its own. |
 | 2026-11-22 | `npx vitest run packages/imagegen` in Node 22.18.0: sigmas, trailing timesteps, seeded noise statistics, an Euler step that removes exactly predicted noise, id padding, RGBA conversion, the graph call order and shapes against fake sessions, seed reproducibility and abort | passes 10 tests; sigma at timestep 999 is 14.6146 (computed) |
 | 2026-11-24 | `test/hub.test.ts`: both forms, the load label, applyForm clamps and refusals, leading timesteps, the guidance mix against a hand computed latent, a load of sd-1.5 through the devices ort provider and a memory weight store with fake sessions, the stub mode, and a refusal when the graphs are missing | passes 8 tests; three fetches, graphs keyed by folder, 13 hub runs for 5 steps |
 
@@ -226,9 +227,9 @@ Changes are in the repository [CHANGELOG](../../CHANGELOG.md). Code is MIT ([LIC
 
 | file | gzip (measured) | ceiling |
 |---|---|---|
-| `dist/index.js` (main entry, imports external) | 8,767 bytes | 9,205 bytes |
-| `dist/single/index.iife.js` (single file build) | 8,491 bytes | 8,915 bytes |
+| `dist/index.js` (main entry, imports external) | 10,151 bytes | 10,658 bytes |
+| `dist/single/index.iife.js` (single file build) | 9,774 bytes | 10,262 bytes |
 
-Measured 2026-12-01 by `node tools/lint-packages.mjs` (gzip level 9) from the packed
+Measured 2026-12-02 by `node tools/lint-packages.mjs` (gzip level 9) from the packed
 tarball. Generated from `tools/size-budget.json`; CI fails when a file moves more than
 5 percent from its row.

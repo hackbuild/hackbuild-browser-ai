@@ -255,6 +255,78 @@ export const PICKER_RECORDS: ModelRecord[] = [
     runtime: "@huggingface/transformers@4.3.2",
     notes: ["about 3.3 GB (vendor)"],
   },
+  {
+    id: "qwen3.5-0.8b-vision",
+    label: "qwen3.5 0.8b",
+    speed: "fast",
+    verdict: "small, reads text",
+    group: "good",
+    provides: ["vision.caption", "vision.ask"],
+    provider: "tjs",
+    source: { modelId: "onnx-community/Qwen3.5-0.8B-ONNX-OPT" },
+    // q4f16 decoder 415.6, embed 140.2 and vision encoder 59.1 MiB in the hub listing (vendor, 2026-12-02)
+    sizeMB: 615,
+    sizeSource: "vendor",
+    ladder: LADDERS.vlmGpuOnly(),
+    // qwen3.5 takes any size and counts image tokens by area: a 12 MP photo would be about 11.8k tokens
+    quirks: { maxTokensAction: 96, maxImageSide: 768 },
+    licence: "Apache-2.0 (the model card's licence field)",
+    commercial: true,
+    place: "gpu",
+    runtime: "@huggingface/transformers@4.3.2",
+    notes: ["qwen3.5 takes images in every size; there is no separate qwen3.5-vl (vendor)", "transformers.js 4.0.0 or later (Qwen3_5ForConditionalGeneration)"],
+  },
+  {
+    id: "qwen3.5-2b-vision",
+    label: "qwen3.5 2b",
+    speed: "steady",
+    verdict: "sharper answers, heavier",
+    group: "good",
+    provides: ["vision.caption", "vision.ask"],
+    provider: "tjs",
+    source: { modelId: "onnx-community/Qwen3.5-2B-ONNX" },
+    // q4f16 decoder 1039.3, embed 280.4 and vision encoder 187.8 MiB in the hub listing (vendor, 2026-12-02)
+    sizeMB: 1508,
+    sizeSource: "vendor",
+    ladder: LADDERS.vlmGpuOnly(),
+    // qwen3.5 takes any size and counts image tokens by area: a 12 MP photo would be about 11.8k tokens
+    quirks: { maxTokensAction: 96, maxImageSide: 768 },
+    licence: "Apache-2.0 (the model card's licence field)",
+    commercial: true,
+    place: "gpu",
+    runtime: "@huggingface/transformers@4.3.2",
+    notes: ["transformers.js 4.0.0 or later (Qwen3_5ForConditionalGeneration)"],
+  },
+  {
+    id: "janus-pro-1b-vision",
+    label: "janus-pro 1b",
+    speed: "slow",
+    verdict: "sees and draws, heavy",
+    group: "good",
+    provides: ["vision.caption", "vision.ask"],
+    provider: "tjs",
+    source: { modelId: "onnx-community/Janus-Pro-1B-ONNX" },
+    // every graph MultiModalityCausalLM opens at these dtypes, generation included: 2304.0 MiB in the hub listing (vendor, 2026-12-02)
+    sizeMB: 2304,
+    sizeSource: "vendor",
+    ladder: [
+      {
+        device: "webgpu",
+        dtype: { prepare_inputs_embeds: "q4", language_model: "q4f16", lm_head: "fp16", gen_head: "fp16", gen_img_embeds: "fp16", image_decode: "fp32" },
+        // the input embedding graph runs on wasm, as the runtime's own janus example runs it
+        options: {
+          loader: "vision.janus",
+          device: { prepare_inputs_embeds: "wasm", language_model: "webgpu", lm_head: "webgpu", gen_head: "webgpu", gen_img_embeds: "webgpu", image_decode: "webgpu" },
+        },
+      },
+    ],
+    quirks: { maxTokensAction: 96 },
+    licence: "DeepSeek Model License (weights; use restrictions apply), MIT (code)",
+    commercial: true,
+    place: "gpu",
+    runtime: "@huggingface/transformers@4.3.2",
+    notes: ["needs shader-f16 on webgpu", "janus-pro 7b is over 4 GB at q4: run it on your endpoint (janus-pro-7b-endpoint)", "the same weights draw pictures through @hackbuild/imagegen"],
+  },
   yolo10("n", 9, "instant", "nano, quick"),
   yolo10("s", 28, "fast", "small, sharper"),
   yolo10("m", 59, "steady", "medium, best boxes"),
@@ -379,3 +451,63 @@ export function yoloRecord(o: { url: string; sha256?: string; id?: string; licen
     notes: ["640 letterbox, per class nms at iou 0.45, at most 13 boxes"],
   };
 }
+
+/**
+ * Vision records that run on your own OpenAI style endpoint
+ * (`provider: "remote"`): models too large for a tab. `source.modelId` is
+ * the name the endpoint serves. Run them with
+ * `hub.provide("remote", endpointVisionProvider({ base }))`.
+ */
+export const ENDPOINT_RECORDS: ModelRecord[] = [
+  {
+    id: "janus-pro-7b-endpoint",
+    label: "janus-pro 7b, your endpoint",
+    speed: "steady",
+    verdict: "larger janus, sees only",
+    group: "endpoint",
+    provides: ["vision.caption", "vision.ask"],
+    provider: "remote",
+    source: { modelId: "janus-pro-7b" },
+    sizeMB: 0,
+    sizeSource: "vendor",
+    ladder: [{ device: "remote" }],
+    licence: "DeepSeek Model License (weights; use restrictions apply), MIT (code)",
+    commercial: true,
+    notes: [
+      "llama-server -m Janus-Pro-7B.Q4_K_M.gguf --mmproj Janus-Pro-7B.mmproj-Q8_0.gguf (mradermacher/Janus-Pro-7B-GGUF, 4.22 GB plus 0.35 GB, vendor)",
+      "image understanding only: llama.cpp drops the image generation weights; ollama has no official tag",
+    ],
+  },
+  {
+    id: "gemma-4-e4b-endpoint",
+    label: "gemma 4 e4b, your endpoint",
+    speed: "steady",
+    verdict: "on your machine",
+    group: "endpoint",
+    provides: ["vision.caption", "vision.ask"],
+    provider: "remote",
+    source: { modelId: "gemma4:e4b" },
+    sizeMB: 0,
+    sizeSource: "vendor",
+    ladder: [{ device: "remote" }],
+    licence: "Apache-2.0 (the model card's licence field)",
+    commercial: true,
+    notes: ["ollama pull gemma4:e4b; gemma4:12b, 26b and 31b take images too"],
+  },
+  {
+    id: "qwen3.5-9b-endpoint",
+    label: "qwen3.5 9b, your endpoint",
+    speed: "steady",
+    verdict: "on your machine",
+    group: "endpoint",
+    provides: ["vision.caption", "vision.ask"],
+    provider: "remote",
+    source: { modelId: "qwen3.5:9b" },
+    sizeMB: 0,
+    sizeSource: "vendor",
+    ladder: [{ device: "remote" }],
+    licence: "Apache-2.0 (the model card's licence field)",
+    commercial: true,
+    notes: ["ollama pull qwen3.5:9b; every qwen3.5 size takes images"],
+  },
+];

@@ -781,6 +781,7 @@ formats, warnings and image order.
 
 | Property | Type | Description |
 | ------ | ------ | ------ |
+| <a id="property-maximageside"></a> `maxImageSide?` | `number` | Longest image side, pixels, the loader resizes down to before the processor: for models that take any size (Qwen3.5 counts tokens by area). |
 | <a id="property-maxtokensaction"></a> `maxTokensAction?` | `number` | Low token cap for action turns. |
 | <a id="property-nativetools"></a> `nativeTools?` | `boolean` | Supports OpenAI style tools in its runtime (WebLLM Hermes builds). |
 | <a id="property-processorimagesfirst"></a> `processorImagesFirst?` | `boolean` | The model's transformers.js processor takes the images before the text (LFM2-VL, LLaVA, PaliGemma, Pixtral); Idefics3 and SmolVLM take the text first. |
@@ -1267,7 +1268,7 @@ Share of device memory a model may take; it shares memory with the OS, the brows
 ### PINNED\_AT
 
 ```ts
-const PINNED_AT: "2026-12-01" = "2026-12-01";
+const PINNED_AT: "2026-12-02" = "2026-12-02";
 ```
 
 The date the pins were taken.

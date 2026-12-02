@@ -89,6 +89,7 @@ A generated image: RGBA pixels, its size, the seed used and the milliseconds spe
 | `ms.vae` | `number` | - |
 | <a id="property-rgba"></a> `rgba` | `Uint8ClampedArray` | RGBA, ready for new ImageData(rgba, width, height). |
 | <a id="property-seed"></a> `seed` | `number` | - |
+| <a id="property-seeded"></a> `seeded?` | `boolean` | False when the model samples with its own random numbers (Janus): `seed` is 0 then and repeats nothing. |
 | <a id="property-width"></a> `width` | `number` | - |
 
 ***
@@ -134,7 +135,7 @@ What the generate form shows for a model: step range, guidance, negative prompt,
 | <a id="property-negative-1"></a> `negative` | `boolean` | Show a negative prompt field. Only models run with guidance use one. |
 | <a id="property-note"></a> `note` | `string` | One line under the select saying what the model is. |
 | <a id="property-pad-1"></a> `pad?` | `number` | Token id the export's tokenizer pads with after the end token; unset pads with the end token. SDXL keeps its own in `xl.pad2`. |
-| <a id="property-pipeline"></a> `pipeline?` | `"sd"` \| `"sdxl"` | "sdxl" runs `generateXl` (two encoders, pooled embeddings, time ids); "sd" (default) runs `generate`. |
+| <a id="property-pipeline"></a> `pipeline?` | `"sd"` \| `"sdxl"` \| `"janus"` | "sdxl" runs `generateXl` (two encoders, pooled embeddings, time ids); "janus" draws token by token through transformers.js and runs no graphs of its own; "sd" (default) runs `generate`. |
 | <a id="property-sizes"></a> `sizes` | `number`[] | Output sides in pixels the graphs accept, the default first. |
 | <a id="property-spacing-1"></a> `spacing` | [`Spacing`](#spacing) | - |
 | <a id="property-steps-1"></a> `steps` | `object` | - |
@@ -202,6 +203,57 @@ What the ort provider loads, structurally: the module and sessions by graph name
 | ------ | ------ |
 | <a id="property-ort"></a> `ort` | [`OrtLike`](#ortlike) |
 | <a id="property-sessions-1"></a> `sessions` | `Record`\<`string`, [`SessionLike`](#sessionlike)\> |
+
+***
+
+### JanusLoadContext
+
+The parts of a transformers.js load context the Janus loader reads (the devices provider passes more).
+
+#### Properties
+
+| Property | Type |
+| ------ | ------ |
+| <a id="property-options"></a> `options` | `Record`\<`string`, `unknown`\> |
+| <a id="property-record-1"></a> `record` | `ModelRecord` |
+| <a id="property-tjs"></a> `tjs` | `Record`\<`string`, `unknown`\> |
+
+***
+
+### JanusModel
+
+A loaded Janus model that draws from a prompt.
+
+#### Methods
+
+##### dispose()?
+
+```ts
+dispose?(): unknown;
+```
+
+###### Returns
+
+`unknown`
+
+##### draw()
+
+```ts
+draw(prompt, o?): Promise<Generated>;
+```
+
+###### Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `prompt` | `string` |
+| `o?` | \{ `onToken?`: (`done`, `total`) => `void`; `signal?`: `AbortSignal`; \} |
+| `o.onToken?` | (`done`, `total`) => `void` |
+| `o.signal?` | `AbortSignal` |
+
+###### Returns
+
+`Promise`\<[`Generated`](#generated)\>
 
 ***
 
@@ -445,7 +497,7 @@ Clamp a request to what the form allows, with the form's defaults.
 ### attachImagegen()
 
 ```ts
-function attachImagegen(hub): void;
+function attachImagegen(hub, tjs?): void;
 ```
 
 Add the image records to the hub's registry.
@@ -455,6 +507,8 @@ Add the image records to the hub's registry.
 | Parameter | Type |
 | ------ | ------ |
 | `hub` | `Hub` |
+| `tjs?` | \{ `loader`(`capability`, `fn`): `void`; \} |
+| `tjs.loader` | (`capability`, `fn`) => `void` |
 
 #### Returns
 
@@ -654,6 +708,26 @@ UNet on the negative too. Throws when `size` is not a multiple of 8.
 
 ***
 
+### janusImageLoader()
+
+```ts
+function janusImageLoader(ctx): Promise<JanusModel>;
+```
+
+The transformers.js loader for Janus image records, registered by `attachImagegen(hub, tjs)` as "imagegen.janus".
+
+#### Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `ctx` | [`JanusLoadContext`](#janusloadcontext) |
+
+#### Returns
+
+`Promise`\<[`JanusModel`](#janusmodel)\>
+
+***
+
 ### leadingTimesteps()
 
 ```ts
@@ -796,6 +870,26 @@ CLIP ids for the second encoder: up to the first end token, then `pad` to 77.
 #### Returns
 
 `Int32Array`
+
+***
+
+### rgbaOf()
+
+```ts
+function rgbaOf(img): Uint8ClampedArray;
+```
+
+RGB or RGBA pixels from transformers.js as RGBA.
+
+#### Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `img` | `RawImageLike` |
+
+#### Returns
+
+`Uint8ClampedArray`
 
 ***
 
