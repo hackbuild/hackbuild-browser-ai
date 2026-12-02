@@ -1,6 +1,6 @@
 {
   "name": "@hackbuild/speak",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "description": "Speech out in a tab: an engine chain over Kokoro, Pocket TTS and Web Speech, first clause streaming, gapless playback with one analyser, a watchdog, and text offsets for lip sync and action cues.",
   "type": "module",
   "license": "MIT",
@@ -38,14 +38,10 @@
     "@hackbuild/audio-dsp": "0.1.2"
   },
   "peerDependencies": {
-    "bellows-voice": "0.8.0",
-    "bellowsjs": "0.5.0"
+    "bellows-voice": ">=0.7.3"
   },
   "peerDependenciesMeta": {
     "bellows-voice": {
-      "optional": true
-    },
-    "bellowsjs": {
       "optional": true
     }
   }

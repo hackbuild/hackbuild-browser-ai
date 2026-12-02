@@ -4,6 +4,17 @@ Versions follow semver per package; each package is published to npm under @hack
 
 ## 0.1.0 (unreleased)
 
+### speak takes any newer bellows, 2026-12-01
+
+- speak 0.1.6: the optional peer is `bellows-voice >=0.7.3`, with no
+  ceiling, and the `bellowsjs` peer is gone. speak imports neither (the
+  bellows engine reads what your loader returns by shape) and
+  bellows-voice declares its own bellowsjs range, but 0.1.5 pinned both
+  exactly, so a page with the newest bellowsjs (0.5.2) met an npm peer
+  conflict. The workspace tests now run on bellowsjs 0.5.2. A tool test
+  keeps every peer outside @hackbuild a range, chat's WebLLM pin kept by
+  name with its reason. ai-views 0.1.17 and ai-elements 0.2.12 move pins.
+
 ### Pinned image graphs, 2026-11-30
 
 - models 0.2.4: `webnn/sdxl-turbo` (its four q4f16 graphs) and

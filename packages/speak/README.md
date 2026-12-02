@@ -20,11 +20,11 @@ Browser status: three voices of this package ran in one automated pass in Chrome
 npm install @hackbuild/speak
 ```
 
-It depends on @hackbuild/ai-env, @hackbuild/models and @hackbuild/audio-dsp. No runtime is bundled: each engine loads its runtime from a loader you pass. bellows-voice and bellowsjs are optional peers; install them only for the bellows voice. kokoro-js and the Pocket build are fetched from a URL at run time and are not peers.
+It depends on @hackbuild/ai-env, @hackbuild/models and @hackbuild/audio-dsp. No runtime is bundled: each engine loads its runtime from a loader you pass. bellows-voice is an optional peer, 0.7.3 or any later release, and it brings its own bellowsjs range; install them only for the bellows voice. Nothing here imports either: the engine reads what your loader returns by shape. npm leaves prereleases out of a range: for a bellows-voice prerelease, add it to your package.json `overrides`. kokoro-js and the Pocket build are fetched from a URL at run time and are not peers.
 
 | subpath | runtime | pin |
 |---|---|---|
-| `.` (`bellowsEngine`) | bellows-voice, which imports bellowsjs (optional peers) | bellows-voice 0.8.0, bellowsjs 0.5.0 |
+| `.` (`bellowsEngine`) | bellows-voice, which imports bellowsjs (optional peer) | bellows-voice 0.7.3 and later; 0.8.0 checked on bellowsjs 0.5.0 and 0.5.2 |
 | `.` (`kokoroEngine`) | kokoro-js, from your URL | 1.2.1 |
 | `.` (`pocketEngine`) | the Pocket TTS community browser build, from its Space | commit `d0c0c79` |
 | `.` (`webSpeechEngine`) | the browser's speechSynthesis | none |
@@ -215,9 +215,9 @@ Changes are in the repository [CHANGELOG](../../CHANGELOG.md). Code is MIT ([LIC
 
 | file | gzip (measured) | ceiling |
 |---|---|---|
-| `dist/index.js` (main entry, imports external) | 16,357 bytes | 17,174 bytes |
-| `dist/single/index.iife.js` (single file build) | 20,133 bytes | 21,139 bytes |
+| `dist/index.js` (main entry, imports external) | 16,361 bytes | 17,179 bytes |
+| `dist/single/index.iife.js` (single file build) | 20,134 bytes | 21,140 bytes |
 
-Measured 2026-11-30 by `node tools/lint-packages.mjs` (gzip level 9) from the packed
+Measured 2026-12-01 by `node tools/lint-packages.mjs` (gzip level 9) from the packed
 tarball. Generated from `tools/size-budget.json`; CI fails when a file moves more than
 5 percent from its row.
