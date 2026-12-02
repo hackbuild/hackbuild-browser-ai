@@ -216,7 +216,9 @@ describe("webllm", () => {
       contextWindow: 16384,
       module: {
         prebuiltAppConfig: { model_list: [] },
-        async CreateMLCEngine(_id, _cfg, chatOpts) {
+        async CreateMLCEngine(_id, cfg, chatOpts) {
+          // WebLLM 0.2.84 and 0.2.89 read the store from appConfig.cacheBackend; the default is the Cache API
+          expect((cfg!.appConfig as { cacheBackend?: string }).cacheBackend).toBe("indexeddb");
           const ctx = chatOpts!.context_window_size as number;
           tried.push(ctx);
           if (ctx > 4096) throw new Error("out of memory allocating kv cache");

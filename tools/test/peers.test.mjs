@@ -10,9 +10,9 @@ import semver from "semver";
 
 const root = join(import.meta.dirname, "..", "..", "packages");
 
-// Exact on purpose, with the reason. WebLLM's runtime must match the model library it loads, and
-// chat reads WebLLM 0.2.84's own cache layout; widen once that layout is checked on a newer release.
-const KEPT = { "@hackbuild/chat": { "@mlc-ai/web-llm": "runtime and model library match; cache layout read from 0.2.84" } };
+// Exact on purpose, with the reason, by package then peer. None today: chat's WebLLM pin was widened
+// once its cache layout was read the same from 0.2.84 and 0.2.89.
+const KEPT = {};
 
 test("peers outside the family are ranges, not exact versions", () => {
   const exact = [];

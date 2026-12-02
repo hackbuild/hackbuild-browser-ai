@@ -4,7 +4,7 @@
 // Rows:
 //   store      a blob put through @hackbuild/weights on /a/ is read on /b/,
 //              once per backend (opfs, idb, cache)
-//   webllm     an entry written to the WebLLM 0.2.84 IndexedDB layout
+//   webllm     an entry written to the WebLLM IndexedDB layout (0.2.84 to 0.2.89)
 //              ("webllm/model", store "urls", keyPath "url") on /a/ is
 //              listed on /b/ through webllmCache from @hackbuild/chat/webllm
 //   tjs-cache  transformersCache put on /a/, match on /b/
@@ -124,7 +124,7 @@ try {
     row(`store ${backend}`, put.backend === backend && got.has && got.hash === put.hash, got.has ? `put on /a/, read on /b/ through ${got.backend}, ${got.size} bytes, sha-256 equal (measured)` : "the entry put on /a/ is missing on /b/");
   }
 
-  // webllm: the 0.2.84 IndexedDB layout, written raw
+  // webllm: the IndexedDB layout of 0.2.84 to 0.2.89, written raw
   const url = "https://huggingface.co/mlc-ai/stub-MLC/resolve/main/params_shard_0.bin";
   await a.evaluate(
     (url) =>

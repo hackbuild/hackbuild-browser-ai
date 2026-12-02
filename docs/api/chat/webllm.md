@@ -228,7 +228,7 @@ A load step read from WebLLM's progress text, for a row with phase words.
 const WEBLLM_DBS: readonly ["webllm/model", "webllm/config", "webllm/wasm"];
 ```
 
-WebLLM 0.2.84's IndexedDB databases, each with one store "urls" keyed by "url".
+WebLLM's IndexedDB databases (0.2.84 to 0.2.89), each with one store "urls" keyed by "url".
 
 ***
 
@@ -238,7 +238,7 @@ WebLLM 0.2.84's IndexedDB databases, each with one store "urls" keyed by "url".
 const WEBLLM_VERSION: "0.2.84" = "0.2.84";
 ```
 
-The @mlc-ai/web-llm version this file is pinned to.
+The @mlc-ai/web-llm release this file was first built against (the peer takes it and later).
 
 ## Functions
 
@@ -248,7 +248,8 @@ The @mlc-ai/web-llm version this file is pinned to.
 function loadWebLLM(o): Promise<ChatEngine & object>;
 ```
 
-Create an MLCEngine with the context ladder, IndexedDB cache on, and wrap it.
+Create an MLCEngine with the context ladder and WebLLM's IndexedDB cache (`cacheBackend:
+"indexeddb"`; WebLLM's default is the Cache API, where `webllmCache` would find nothing), and wrap it.
 
 #### Parameters
 
@@ -270,8 +271,8 @@ function webllmCache(o): WebLLMCache;
 
 List and evict the WebLLM cache per model, so the weights manager shows
 it as a second group ("kept by webllm") beside the one weight store.
-Reads the IndexedDB layout WebLLM 0.2.84 writes with
-`useIndexedDBCache: true`; nothing is imported from WebLLM. Pass the
+Reads the IndexedDB layout WebLLM 0.2.84 to 0.2.89 writes with
+`cacheBackend: "indexeddb"` (as `loadWebLLM` sets it); nothing is imported from WebLLM. Pass the
 same model_list the engine was built with (prebuilt plus custom).
 
 #### Parameters
@@ -314,7 +315,7 @@ A driver over a WebLLM MLCEngine that streams chat completions and names a runti
 function webllmPhase(p): WebLLMPhase;
 ```
 
-Map WebLLM 0.2.84 progress text to a phase: "Fetching param cache" and
+Map WebLLM progress text (0.2.84 to 0.2.89) to a phase: "Fetching param cache" and
 "Loading model from cache" are fetch, "Loading GPU shader modules" is
 compile, "Finish loading" is ready. Unknown text keeps the last phase a
 caller saw; this returns fetch for it.

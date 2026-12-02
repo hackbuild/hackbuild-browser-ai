@@ -5,6 +5,6 @@
     "Text events never hold think blocks or control markers. Read reasoning from `think` events, or pass `think: \"drop\"`; do not strip tags from `text` yourself.",
     "A schema refusal does not throw. The engine tries `fallbackSchemas`, then turns schemas off for that engine and puts the schema in the prompt; check `result.schemaFallback` and parse the text yourself when it is true.",
     "`anthropicMessages` needs `model` and sends no temperature, top_p or top_k. `openaiCompatible` takes the base URL up to `/v1`, and sends `repeat_penalty` only with `llamaParams: true`.",
-    "\"webllm runtime and model library do not match\" means the WebLLM module and the model library disagree. Pin `@mlc-ai/web-llm` to 0.2.84 and call `dispose()` on an engine before you load the next one."
+    "\"webllm runtime and model library do not match\" means the WebLLM module and the model library disagree. Use the model list of the WebLLM module you load (a custom model library must match its version), and call `dispose()` on an engine before you load the next one."
   ]
 }

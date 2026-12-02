@@ -1,8 +1,10 @@
 /**
  * WebLLM (MLC) engine. WebGPU only. The caller passes the imported module
  * or an engine it built; this file imports nothing from WebLLM, so the
- * runtime stays an optional peer. Pinned against @mlc-ai/web-llm 0.2.84
- * (recheck 0.2.89 before moving the pin). Model weights
+ * runtime stays an optional peer, 0.2.84 or any later release: the model
+ * list comes from the caller's own module, so its libraries match its
+ * runtime, and the cache layout read here is the same in 0.2.84 and 0.2.89
+ * (database names, store, key, progress texts, read from both). Model weights
  * come from the MLC catalog and keep each model's own licence; name it in
  * the model record.
  */
@@ -10,7 +12,7 @@
 import { createEngine, type EngineOptions } from "./engine.js";
 import { ChatError, type ChatEngine, type Driver, type DriverEvent, type DriverRequest, type Finish, type ToolCall } from "./types.js";
 
-/** The @mlc-ai/web-llm version this file is pinned to. */
+/** The @mlc-ai/web-llm release this file was first built against (the peer takes it and later). */
 export const WEBLLM_VERSION = "0.2.84";
 
 /** The parts of an MLCEngine this driver uses. */
@@ -115,11 +117,14 @@ export interface LoadWebLLMOptions extends EngineOptions {
   nativeTools?: boolean;
 }
 
-/** Create an MLCEngine with the context ladder, IndexedDB cache on, and wrap it. */
+/**
+ * Create an MLCEngine with the context ladder and WebLLM's IndexedDB cache (`cacheBackend:
+ * "indexeddb"`; WebLLM's default is the Cache API, where `webllmCache` would find nothing), and wrap it.
+ */
 export async function loadWebLLM(o: LoadWebLLMOptions): Promise<ChatEngine & { contextWindow: number }> {
   const want = o.contextWindow ?? 4096;
   const ladder = [...new Set([want, 8192, 4096, 2048])].filter((n) => n <= want);
-  const appConfig = { useIndexedDBCache: true, model_list: [...(o.customModels ?? []), ...(o.module.prebuiltAppConfig?.model_list ?? [])] };
+  const appConfig = { cacheBackend: "indexeddb", model_list: [...(o.customModels ?? []), ...(o.module.prebuiltAppConfig?.model_list ?? [])] };
   const errors: string[] = [];
   for (const ctx of ladder) {
     try {
@@ -148,7 +153,7 @@ export interface WebLLMPhase {
 }
 
 /**
- * Map WebLLM 0.2.84 progress text to a phase: "Fetching param cache" and
+ * Map WebLLM progress text (0.2.84 to 0.2.89) to a phase: "Fetching param cache" and
  * "Loading model from cache" are fetch, "Loading GPU shader modules" is
  * compile, "Finish loading" is ready. Unknown text keeps the last phase a
  * caller saw; this returns fetch for it.
@@ -188,7 +193,7 @@ export interface WebLLMCache {
   bytes(): Promise<number>;
 }
 
-/** WebLLM 0.2.84's IndexedDB databases, each with one store "urls" keyed by "url". */
+/** WebLLM's IndexedDB databases (0.2.84 to 0.2.89), each with one store "urls" keyed by "url". */
 export const WEBLLM_DBS = ["webllm/model", "webllm/config", "webllm/wasm"] as const;
 
 /** WebLLM adds "resolve/main/" to a Hugging Face model URL that lacks it; entries are keyed under that base. */
@@ -221,8 +226,8 @@ function openExisting(idb: IDBFactory, name: string): Promise<IDBDatabase | null
 /**
  * List and evict the WebLLM cache per model, so the weights manager shows
  * it as a second group ("kept by webllm") beside the one weight store.
- * Reads the IndexedDB layout WebLLM 0.2.84 writes with
- * `useIndexedDBCache: true`; nothing is imported from WebLLM. Pass the
+ * Reads the IndexedDB layout WebLLM 0.2.84 to 0.2.89 writes with
+ * `cacheBackend: "indexeddb"` (as `loadWebLLM` sets it); nothing is imported from WebLLM. Pass the
  * same model_list the engine was built with (prebuilt plus custom).
  */
 export function webllmCache(o: { modelList: readonly WebLLMModelEntry[]; indexedDB?: IDBFactory }): WebLLMCache {

@@ -22,7 +22,7 @@ It depends on `@hackbuild/converse`. The quick start also uses `@hackbuild/ai-en
 
 | subpath | runtime | pin |
 |---|---|---|
-| `@hackbuild/chat/webllm` | `@mlc-ai/web-llm` (optional peer) | 0.2.84 |
+| `@hackbuild/chat/webllm` | `@mlc-ai/web-llm` (optional peer) | 0.2.84 and later; the model list comes from your module, so libraries match its runtime |
 | `@hackbuild/chat/wllama` | `@wllama/wllama` (optional peer) | 4.0.0, fallback 3.8.1 |
 | `@hackbuild/chat/transformers` | `@huggingface/transformers` (optional peer) | 4.3.2 |
 | `@hackbuild/chat/prompt-api` | Chrome `LanguageModel` | Chrome 148 |
@@ -653,7 +653,7 @@ The parts of the @huggingface/transformers module the loader uses.
 function loadWebLLM(o: LoadWebLLMOptions): Promise<ChatEngine & { contextWindow: number }>
 ```
 
-Create an MLCEngine with the context ladder, IndexedDB cache on, and wrap it.
+Create an MLCEngine with the context ladder and WebLLM's IndexedDB cache (`cacheBackend: "indexeddb"`; WebLLM's default is the Cache API, where `webllmCache` would find nothing), and wrap it.
 
 ```ts
 interface LoadWebLLMOptions extends EngineOptions {
@@ -686,13 +686,13 @@ The parts of an MLCEngine this driver uses.
 const WEBLLM_DBS: readonly ["webllm/model", "webllm/config", "webllm/wasm"]
 ```
 
-WebLLM 0.2.84's IndexedDB databases, each with one store "urls" keyed by "url".
+WebLLM's IndexedDB databases (0.2.84 to 0.2.89), each with one store "urls" keyed by "url".
 
 ```ts
 const WEBLLM_VERSION: "0.2.84"
 ```
 
-The @mlc-ai/web-llm version this file is pinned to.
+The @mlc-ai/web-llm release this file was first built against (the peer takes it and later).
 
 ```ts
 function webllmCache(o: { indexedDB?: IDBFactory; modelList: readonly WebLLMModelEntry[] }): WebLLMCache
@@ -760,7 +760,7 @@ The parts of the @mlc-ai/web-llm module the loader uses.
 function webllmPhase(p: { progress: number; text: string }): WebLLMPhase
 ```
 
-Map WebLLM 0.2.84 progress text to a phase: "Fetching param cache" and "Loading model from cache" are fetch, "Loading GPU shader modules" is compile, "Finish loading" is ready.
+Map WebLLM progress text (0.2.84 to 0.2.89) to a phase: "Fetching param cache" and "Loading model from cache" are fetch, "Loading GPU shader modules" is compile, "Finish loading" is ready.
 
 ```ts
 interface WebLLMPhase {
@@ -893,11 +893,11 @@ const chat = await hub.use("chat", { size: "small" });
 - Text events never hold think blocks or control markers. Read reasoning from `think` events, or pass `think: "drop"`; do not strip tags from `text` yourself.
 - A schema refusal does not throw. The engine tries `fallbackSchemas`, then turns schemas off for that engine and puts the schema in the prompt; check `result.schemaFallback` and parse the text yourself when it is true.
 - `anthropicMessages` needs `model` and sends no temperature, top_p or top_k. `openaiCompatible` takes the base URL up to `/v1`, and sends `repeat_penalty` only with `llamaParams: true`.
-- "webllm runtime and model library do not match" means the WebLLM module and the model library disagree. Pin `@mlc-ai/web-llm` to 0.2.84 and call `dispose()` on an engine before you load the next one.
+- "webllm runtime and model library do not match" means the WebLLM module and the model library disagree. Use the model list of the WebLLM module you load (a custom model library must match its version), and call `dispose()` on an engine before you load the next one.
 
 ## Errors this package throws
 
-- `webllm runtime and model library do not match (...). pin @mlc-ai/web-llm to the version the model was built for.` (a LinkError, TVMFFI or instantiate failure): pin `@mlc-ai/web-llm` to 0.2.84 or the version the model library was built for
+- `webllm runtime and model library do not match (...). pin @mlc-ai/web-llm to the version the model was built for.` (a LinkError, TVMFFI or instantiate failure): use the model list of the `@mlc-ai/web-llm` you load, or pin it to the version a custom model library was built for
 - `webllm could not load <model>: ...` (every rung of the context ladder failed): read the per context errors in the message; try a smaller `contextWindow` or another model
 - `the model did not load: ...` (wllama loaded no model; the last native error is named): check the GGUF blobs are whole and in order, and lower `nCtx`
 - `no LanguageModel in this browser. the built in model needs chrome 148 or later.` (no Prompt API): use Chrome 148 or later, or another engine

@@ -24,7 +24,7 @@ It depends on `@hackbuild/converse`. The quick start also uses `@hackbuild/ai-en
 
 | subpath | runtime | pin |
 |---|---|---|
-| `@hackbuild/chat/webllm` | `@mlc-ai/web-llm` (optional peer) | 0.2.84 |
+| `@hackbuild/chat/webllm` | `@mlc-ai/web-llm` (optional peer) | 0.2.84 and later; the model list comes from your module, so libraries match its runtime |
 | `@hackbuild/chat/wllama` | `@wllama/wllama` (optional peer) | 4.0.0, fallback 3.8.1 |
 | `@hackbuild/chat/transformers` | `@huggingface/transformers` (optional peer) | 4.3.2 |
 | `@hackbuild/chat/prompt-api` | Chrome `LanguageModel` | Chrome 148 |
@@ -100,7 +100,7 @@ WebLLM gets `{ type: "json_object", schema: "<string>" }` (never json_object wit
 
 ### webllm progress and cache
 
-`webllmPhase(progress)` maps WebLLM's progress text to fetch, compile and ready. `webllmCache({ modelList })` lists, measures and evicts WebLLM's own IndexedDB cache per model (the 0.2.84 layout), for the "kept by webllm" group beside the weight store.
+`webllmPhase(progress)` maps WebLLM's progress text to fetch, compile and ready. `webllmCache({ modelList })` lists, measures and evicts WebLLM's own IndexedDB cache per model (the layout of 0.2.84 to 0.2.89; `loadWebLLM` sets `cacheBackend: "indexeddb"`, since WebLLM's default is the Cache API), for the "kept by webllm" group beside the weight store.
 
 ### stats
 
@@ -170,7 +170,7 @@ WebLLM is WebGPU only and has no fallback. wllama puts all layers on WebGPU when
 
 | message | cause | what to do |
 |---|---|---|
-| `webllm runtime and model library do not match (...). pin @mlc-ai/web-llm to the version the model was built for.` | a LinkError, TVMFFI or instantiate failure | pin `@mlc-ai/web-llm` to 0.2.84 or the version the model library was built for |
+| `webllm runtime and model library do not match (...). pin @mlc-ai/web-llm to the version the model was built for.` | a LinkError, TVMFFI or instantiate failure | use the model list of the `@mlc-ai/web-llm` you load, or pin it to the version a custom model library was built for |
 | `webllm could not load <model>: ...` | every rung of the context ladder failed | read the per context errors in the message; try a smaller `contextWindow` or another model |
 | `the model did not load: ...` | wllama loaded no model; the last native error is named | check the GGUF blobs are whole and in order, and lower `nCtx` |
 | `no LanguageModel in this browser. the built in model needs chrome 148 or later.` | no Prompt API | use Chrome 148 or later, or another engine |

@@ -4,6 +4,20 @@ Versions follow semver per package; each package is published to npm under @hack
 
 ## 0.1.0 (unreleased)
 
+### chat takes any newer WebLLM, 2026-12-01
+
+- chat 0.1.4: the optional peer is `@mlc-ai/web-llm >=0.2.84`; 0.1.3
+  pinned 0.2.84 exactly and refused 0.2.89 (ERESOLVE, measured). The
+  model list comes from the caller's own WebLLM module, so model
+  libraries match its runtime, and the cache layout webllmCache reads
+  (database names, store, key) and the progress texts webllmPhase reads
+  are the same in 0.2.84 and 0.2.89 (read from both packages). The peer
+  test now keeps no exception. loadWebLLM asked for the IndexedDB cache
+  with `useIndexedDBCache`, which neither release reads: WebLLM kept its
+  files in the Cache API and webllmCache listed nothing (review). It now
+  sets `cacheBackend: "indexeddb"`, which both read. structured 0.1.4, act 0.1.4, agent 0.1.6,
+  ai-views 0.1.18 and ai-elements 0.2.13 move pins.
+
 ### speak takes any newer bellows, 2026-12-01
 
 - speak 0.1.6: the optional peer is `bellows-voice >=0.7.3`, with no
