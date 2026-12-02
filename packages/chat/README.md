@@ -203,6 +203,7 @@ Changes are in the repository [CHANGELOG](../../CHANGELOG.md). Code is MIT ([LIC
 | 2026-11-22 | `npx vitest run packages/chat` under Node 22.18.0 with fakes for every runtime: role normalization, think splitting one character at a time with no half tag shown, marker stripping, key masking, stop strings across chunks, the loose schema then free text fallback and its memory, abort, OpenAI compatible SSE with reasoning, tool call deltas and usage, retry after a 400, Anthropic SSE with thinking, text, tool input deltas and stop reasons, the WebLLM request shape and context ladder, wllama load parameters and the load check, transformers.js streaming, the Prompt API session shape with both delta and whole text streams | passes 30 tests |
 | 2026-11-22 | the wllama 4.0.0 type files, read from the npm tarball, not run | declare the same `createChatCompletion`, `loadModel`, `getLoadedContextInfo` and `isSupportWebGPU` calls as 3.8.1, and its ESM build still constructs `new Worker(workerURL, { type: "module" })`, the string the file:// patch in `@hackbuild/ai-env` rewrites |
 | 2026-11-23 | WebLLM 0.2.84 and 0.2.89 with Qwen2.5 0.5B Instruct q4f16 in Chrome 150 on an Apple M1, one automated pass nobody looked at | stream, json_object plus schema parsed, ladder settled at 4096; 0.2.84 load 9,355 ms, first token 1,427 ms, 48.2 tokens per s (measured); 0.2.89 from cache load 2,978 ms, first token 1,805 ms, 30 tokens per s (measured) |
+| 2026-12-01 | chat 0.1.4 from npm with WebLLM 0.2.89 and Qwen2.5 0.5B Instruct q4f16 in headless Chrome 150 on an Apple M1 (research probe) | loaded in 9,888 ms at a 2048 context and replied; the files went to IndexedDB (10 model, 1 config, 1 wasm entries) and none to the Cache API; `webllmCache` listed the model at 290,812,931 bytes in 12 files, and `evict` left all three databases empty (measured) |
 | 2026-11-23 | transformers.js 4.3.2 SmolLM2 360M Instruct q4f16 on webgpu, same pass | stream, and an abort ended the stream 8 ms after the stop (measured); load 9,349 ms, first token 1,163 ms, 37 tokens per s (measured) |
 | 2026-11-24 | `test/session.test.ts`: reply stats on a fake clock with and without usage, null first token for an empty reply, prewarm on wllama with the send's normalization and no call on a driver without a cache, session round trip, history hygiene, unversioned import and refusals, markdown, WebLLM phase words, and the WebLLM cache adapter over fake-indexeddb | passes |
 
@@ -211,8 +212,8 @@ Changes are in the repository [CHANGELOG](../../CHANGELOG.md). Code is MIT ([LIC
 - Prewarm against a real wllama build: whether `max_tokens: 0` leaves
   the prompt in the KV prefix and how much it saves; the only figures
   are the vendor's, from a native runtime.
-- `webllmCache` against a real WebLLM 0.2.84 cache; it was checked
-  against an entry written in the same layout.
+- `webllmCache` against a real WebLLM 0.2.84 cache (0.2.89 was checked,
+  see the table).
 - The real runtimes not named in the table. Not run: wllama 4.0.0 or 3.8.1
   loading a GGUF from file:// or http, the Prompt API in Chrome 148, a real
   Ollama or llama.cpp server, the Anthropic API with a real key (including
