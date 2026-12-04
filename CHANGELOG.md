@@ -4,6 +4,20 @@ Versions follow semver per package; each package is published to npm under @hack
 
 ## 0.1.0 (unreleased)
 
+### character 0.1.4, 2026-12-03
+
+- Lorebook regular expression keys run on a linear time matcher
+  (`compileLore`, a Thompson NFA run as a Pike VM) instead of the
+  browser's backtracking engine, so a key from a stranger's card such
+  as `(a+)+$` cannot stall the page: on 20,000 characters it returns
+  at once where a backtracking engine runs for longer than anyone
+  waits. It takes the JavaScript syntax cards use, with the Annex B
+  escapes, simple case folding under u and the u and i word
+  characters; a key using backreferences, lookaround or the v flag,
+  or one over 20,000 states, matches nothing. Checked against the
+  native engine: 15,920 random patterns on 60 texts each and the key
+  list in the tests, no disagreement (measured).
+
 ### Janus-Pro, Gemma 4 and Qwen3.5, 2026-12-02
 
 - vision 0.3.0: Qwen3.5 0.8B and 2B as picker records on the existing

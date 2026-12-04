@@ -257,6 +257,6 @@ Changes are in the repository [CHANGELOG](../../CHANGELOG.md). Code is MIT ([LIC
 | `dist/index.js` (main entry, imports external) | 21,695 bytes | 22,779 bytes |
 | `dist/single/elements.iife.js` (single file build) | 104,791 bytes | 110,030 bytes |
 
-Measured 2026-12-02 by `node tools/lint-packages.mjs` (gzip level 9) from the packed
+Measured 2026-12-03 by `node tools/lint-packages.mjs` (gzip level 9) from the packed
 tarball. Generated from `tools/size-budget.json`; CI fails when a file moves more than
 5 percent from its row.

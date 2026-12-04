@@ -3960,7 +3960,7 @@ No dependencies and no peers. The card work runs in a Rust core compiled to wasm
 function activeLore(book: CharacterBook | undefined, text: string, o?: LoreOptions): LoreEntry[]
 ```
 
-Entries a passage of recent chat activates: enabled entries that are constant or whose keys appear (substring, or regex when use_regex), and for selective entries also a secondary key.
+Entries a passage of recent chat activates: enabled entries that are constant or whose keys appear (substring, or regex when use_regex; regex keys run in linear time, and one using backreferences or lookaround matches nothing), and for selective entries also a secondary key.
 
 ```ts
 type AvatarKind = "vrm" | "glb" | "fbx" | "mmd" | "live2d"
@@ -4114,6 +4114,12 @@ interface CharxAsset {
 A file to put in a CHARX archive: its path inside the archive and its bytes.
 
 ```ts
+function compileLore(source: string, flags?: string): LoreMatcher | null
+```
+
+Compiles `source` with `flags` for linear time matching, or null when the pattern uses something this matcher does not support (backreferences, lookaround, the v flag) or is invalid.
+
+```ts
 type CoreSource = { url: string | URL } | { bytes: ArrayBuffer | Uint8Array } | { base64: string }
 ```
 
@@ -4163,6 +4169,14 @@ interface LoreEntry {
 ```
 
 One lorebook entry: the keys that activate it, the text it adds, and its ordering and matching settings.
+
+```ts
+interface LoreMatcher {
+  test(text: string): boolean;
+}
+```
+
+A compiled lorebook key.
 
 ```ts
 interface LoreOptions {

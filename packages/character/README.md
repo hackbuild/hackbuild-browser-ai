@@ -2,7 +2,7 @@
 
 Read, upgrade, check and write character cards in the tab, as JSON, PNG or CHARX, with a profile that names a character's body, voice and actions.
 
-[![npm](https://img.shields.io/npm/v/@hackbuild/character)](https://www.npmjs.com/package/@hackbuild/character) [![licence MIT](https://img.shields.io/badge/licence-MIT-blue)](../../LICENSE) ![gzip 3.1 kB measured](https://img.shields.io/badge/gzip-3.1%20kB-blue) ![types included](https://img.shields.io/badge/types-included-blue)
+[![npm](https://img.shields.io/npm/v/@hackbuild/character)](https://www.npmjs.com/package/@hackbuild/character) [![licence MIT](https://img.shields.io/badge/licence-MIT-blue)](../../LICENSE) ![gzip 7.0 kB measured](https://img.shields.io/badge/gzip-7.0%20kB-blue) ![types included](https://img.shields.io/badge/types-included-blue)
 
 ## What it does
 
@@ -92,6 +92,8 @@ Stored at `data.extensions.hackbuild`, where other card tools carry it along unt
 
 `fillMacros` replaces `{{char}}` and `{{user}}` in any case, and the older `<BOT>` and `<USER>`. `activeLore` returns the enabled entries that are constant or whose keys appear in the text (substring, or regular expression when `use_regex`, written `/source/flags` or bare), and for selective entries also a secondary key. They are ordered by `insertion_order`, then by priority, highest first; `budgetChars` stops adding entries once their content passes that many characters.
 
+Regular expression keys come from whoever wrote the card, so they never run on the browser's backtracking engine, where a key such as `(a+)+$` can stall the page for minutes on a short chat. `compileLore` turns a key into a Thompson NFA run as a Pike VM, whose time grows with the text length times the pattern size. It takes the JavaScript syntax cards use: classes, escapes, anchors, word boundaries, groups, alternation, every quantifier and the flags i, m, s, u, g and y. A key using backreferences, lookaround or the v flag, or one that would compile to more than 20,000 states, matches nothing.
+
 ### the cli
 
 The same crate builds a native CLI:
@@ -116,6 +118,7 @@ character charx-unpack in.charx ./unpacked
 | [`profileOf`](../../docs/api/character/README.md#profileof) | the profile extension of a card as stored, or null |
 | [`fillMacros`](../../docs/api/character/README.md#fillmacros) | replace `{{char}}` and `{{user}}` in card text |
 | [`activeLore`](../../docs/api/character/README.md#activelore) | the lorebook entries a passage of chat activates |
+| [`compileLore`](../../docs/api/character/README.md#compilelore) | a lorebook regular expression key as a linear time matcher |
 | [`packAssets`](../../docs/api/character/README.md#packassets) | pack files in the format the core reads for CHARX writes |
 | [`Profile`](../../docs/api/character/README.md#profile) | the profile extension shape, version 1 |
 | [`Card`](../../docs/api/character/README.md#card) | a V2 or V3 card |
@@ -179,6 +182,7 @@ Changes are in the repository [CHANGELOG](../../CHANGELOG.md). Code is MIT ([LIC
 | 2026-11-22 | native and wasm parity over all 35 cases in `crates/character/tests/parity.json` (read, upgrade, downgrade, validate, migrate on V1, V2 and V3 fixtures; PNG writes in three modes; CHARX writes with and without refs; a CHARX with a deflated entry; error cases) | the wasm build gives the same bytes as the native build |
 | not dated | the inflater against Node's zlib (fixed and dynamic Huffman blocks) | passes |
 | not dated | card fixtures | written for this repository (CC0); no third party character content is used |
+| 2026-12-03 | `compileLore` against V8's own engine (`test/lore-regex.test.ts` and a one off sweep of 15,920 random patterns with the flags i, m, s, u, y and their mixes, on 60 texts of letters, digits, spaces, line ends, ſ, the Kelvin sign, dotted and dotless i, Greek sigmas, ß and an astral letter) | no disagreement; `(a+)+$` and four other stalling keys return false on 20,000 characters well inside 5 s each (measured) |
 | 2026-11-24 | the optional `lock` record (crate test `optional_lock` and `test/character.test.ts`) | absent stays absent, present survives `migrate` twice with no notes, a string is dropped with a note |
 
 ### Not verified by anything
@@ -194,10 +198,10 @@ Changes are in the repository [CHANGELOG](../../CHANGELOG.md). Code is MIT ([LIC
 
 | file | gzip (measured) | ceiling |
 |---|---|---|
-| `dist/index.js` (main entry, imports external) | 3,098 bytes | 3,252 bytes |
+| `dist/index.js` (main entry, imports external) | 7,019 bytes | 7,369 bytes |
 | `wasm/character.wasm` | 78,775 bytes | 82,713 bytes |
-| `dist/single/index.iife.js` (single file build) | 3,183 bytes | 3,342 bytes |
+| `dist/single/index.iife.js` (single file build) | 6,709 bytes | 7,044 bytes |
 
-Measured 2026-12-02 by `node tools/lint-packages.mjs` (gzip level 9) from the packed
+Measured 2026-12-03 by `node tools/lint-packages.mjs` (gzip level 9) from the packed
 tarball. Generated from `tools/size-budget.json`; CI fails when a file moves more than
 5 percent from its row.

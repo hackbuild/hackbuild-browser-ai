@@ -492,6 +492,30 @@ One lorebook entry: the keys that activate it, the text it adds, and its orderin
 
 ***
 
+### LoreMatcher
+
+A compiled lorebook key.
+
+#### Methods
+
+##### test()
+
+```ts
+test(text): boolean;
+```
+
+###### Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `text` | `string` |
+
+###### Returns
+
+`boolean`
+
+***
+
 ### LoreOptions
 
 Options for `activeLore`.
@@ -637,7 +661,9 @@ function activeLore(
 ```
 
 Entries a passage of recent chat activates: enabled entries that are
-constant or whose keys appear (substring, or regex when use_regex),
+constant or whose keys appear (substring, or regex when use_regex; regex
+keys run in linear time, and one using backreferences or lookaround
+matches nothing),
 and for selective entries also a secondary key. Ordered by
 insertion_order, then by priority, highest first, for ties.
 
@@ -652,6 +678,29 @@ insertion_order, then by priority, highest first, for ties.
 #### Returns
 
 [`LoreEntry`](#loreentry)[]
+
+***
+
+### compileLore()
+
+```ts
+function compileLore(source, flags?): LoreMatcher | null;
+```
+
+Compiles `source` with `flags` for linear time matching, or null when the
+pattern uses something this matcher does not support (backreferences,
+lookaround, the v flag) or is invalid.
+
+#### Parameters
+
+| Parameter | Type | Default value |
+| ------ | ------ | ------ |
+| `source` | `string` | `undefined` |
+| `flags?` | `string` | `""` |
+
+#### Returns
+
+[`LoreMatcher`](#lorematcher) \| `null`
 
 ***
 

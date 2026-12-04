@@ -1,6 +1,7 @@
 /** Pure helpers over card text: macros and lorebook matching. */
 
 import type { CharacterBook, Card, LoreEntry, Profile } from "./types.js";
+import { compileLore, type LoreMatcher } from "./lore-regex.js";
 
 /** Replace {{char}} and {{user}} (any case) and the older <BOT> and <USER>. */
 export function fillMacros(text: string, names: { char: string; user: string }): string {
@@ -12,15 +13,13 @@ export function fillMacros(text: string, names: { char: string; user: string }):
 
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-function keyMatcher(key: string, e: LoreEntry): RegExp | null {
+// regex keys come from untrusted cards: they run on a linear time matcher (lore-regex.ts), so a
+// pattern such as (a+)+$ cannot stall the page; a key it does not support matches nothing
+function keyMatcher(key: string, e: LoreEntry): LoreMatcher | null {
   const flags = e.case_sensitive ? "" : "i";
   if (e.use_regex) {
     const m = /^\/(.+)\/([a-z]*)$/s.exec(key);
-    try {
-      return m ? new RegExp(m[1]!, [...new Set(m[2]! + flags)].join("")) : new RegExp(key, flags);
-    } catch {
-      return null;
-    }
+    return m ? compileLore(m[1]!, [...new Set(m[2]! + flags)].join("")) : compileLore(key, flags);
   }
   const k = key.trim();
   return k ? new RegExp(escapeRe(k), flags) : null;
@@ -36,7 +35,9 @@ export interface LoreOptions {
 
 /**
  * Entries a passage of recent chat activates: enabled entries that are
- * constant or whose keys appear (substring, or regex when use_regex),
+ * constant or whose keys appear (substring, or regex when use_regex; regex
+ * keys run in linear time, and one using backreferences or lookaround
+ * matches nothing),
  * and for selective entries also a secondary key. Ordered by
  * insertion_order, then by priority, highest first, for ties.
  */
