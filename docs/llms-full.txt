@@ -12267,6 +12267,7 @@ class EmbeddingCache<E = unknown> {
   delete(key: unknown): boolean;
   getOr(key: unknown, make: () => Promise<E>): Promise<E>;
   has(key: unknown): boolean;
+  holds(e: E): boolean;
   peek(key: unknown): Promise<E> | undefined;
   set(key: unknown, v: E | Promise<E>): void;
 }

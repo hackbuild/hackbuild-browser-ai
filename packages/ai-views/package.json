@@ -1,6 +1,6 @@
 {
   "name": "@hackbuild/ai-views",
-  "version": "0.1.20",
+  "version": "0.1.21",
   "description": "Views that bind the browser AI packages to hackbuild-ui: a model picker per job, a chat pane and composer, a drop first transcriber, a mask studio, a frame view and a camera feed. Each ships as a Vue component and a custom element.",
   "type": "module",
   "license": "MIT",
@@ -51,7 +51,7 @@
     "@hackbuild/models": "0.2.5",
     "@hackbuild/speak": "0.1.7",
     "@hackbuild/transcribe": "0.1.7",
-    "@hackbuild/vision": "0.3.1",
+    "@hackbuild/vision": "0.3.2",
     "@hackbuild/weights": "0.1.4"
   },
   "peerDependencies": {

@@ -14,6 +14,8 @@ import type { ImageInput, Mask, SegmentOptions, SegmentPrompt, Segmenter } from 
  */
 export class EmbeddingCache<E = unknown> {
   private readonly m = new Map<unknown, Promise<E>>();
+  // each entry's embedding once it resolves, so one still held under any key is never reported as gone
+  private readonly got = new WeakMap<Promise<E>, E>();
   hits = 0;
   misses = 0;
   /** `onEvict` gets each embedding that leaves the cache (pushed out, deleted, cleared or replaced), to free it. */
@@ -24,8 +26,19 @@ export class EmbeddingCache<E = unknown> {
   private out(p: Promise<E> | undefined): void {
     if (p && this.onEvict) {
       const f = this.onEvict;
-      p.then(f, () => {});
+      p.then((e) => {
+        if (!this.holds(e)) f(e);
+      }, () => {});
     }
+  }
+  /** True when the embedding is still in the cache under some key. */
+  holds(e: E): boolean {
+    for (const q of this.m.values()) if (this.got.get(q) === e) return true;
+    return false;
+  }
+  private keep(p: Promise<E>): Promise<E> {
+    p.then((e) => this.got.set(p, e), () => {});
+    return p;
   }
   has(key: unknown): boolean {
     return this.m.has(key);
@@ -35,7 +48,9 @@ export class EmbeddingCache<E = unknown> {
     return this.m.get(key);
   }
   set(key: unknown, v: E | Promise<E>): void {
-    const p = Promise.resolve(v);
+    const p = this.keep(Promise.resolve(v));
+    // a value handed in directly is known now, so a check that runs before the promise settles sees it
+    if (!(v instanceof Promise)) this.got.set(p, v);
     const was = this.m.get(key);
     this.m.delete(key);
     this.m.set(key, p);
@@ -56,7 +71,7 @@ export class EmbeddingCache<E = unknown> {
       return v;
     }
     this.misses++;
-    const p = make();
+    const p = this.keep(make());
     this.set(key, p);
     p.catch(() => {
       if (this.m.get(key) === p) this.m.delete(key);
@@ -120,7 +135,7 @@ export function promptSegmenter<E>(o: PromptSegmenterOptions<E>): Segmenter & { 
         if (n > 0) reading.set(emb, n);
         else {
           reading.delete(emb);
-          if (evicted.delete(emb)) o.release?.(emb);
+          if (evicted.delete(emb) && !own.holds(emb)) o.release?.(emb);
         }
       }
       for (const m of masks) if (m.score !== undefined) m.score = Math.min(1, Math.max(0, m.score));
@@ -128,7 +143,8 @@ export function promptSegmenter<E>(o: PromptSegmenterOptions<E>): Segmenter & { 
     },
   };
   seg.dispose = () => {
-    own.clear();
+    // a cache the caller handed in is the caller's to clear
+    if (!o.cache) own.clear();
     return o.dispose?.();
   };
   return seg;

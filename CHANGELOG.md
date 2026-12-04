@@ -4,6 +4,19 @@ Versions follow semver per package; each package is published to npm under @hack
 
 ## 0.1.0 (unreleased)
 
+### vision 0.3.2, ai-views 0.1.21, 2026-12-03
+
+- Review fixes to 0.3.1. SlimSAM's decode output is a class instance,
+  which the tensor walk does not enter, so its masks and scores still
+  leaked; they are freed by name now. An embedding cache no longer
+  reports an embedding as gone while it is still held under some key
+  (set twice, or under two keys), and a freed embedding put back is not
+  freed again. A segmenter's dispose leaves a cache the caller handed
+  in alone. The test tensors throw when read after dispose, as
+  onnxruntime's do, and the SAM fake returns a class instance; the new
+  cases fail on 0.3.1.
+- ai-views takes vision 0.3.2.
+
 ### vision 0.3.1, ai-views 0.1.20, 2026-12-03
 
 - vision frees runtime tensors once they are read (audit item: SlimSAM,

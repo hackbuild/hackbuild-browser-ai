@@ -161,8 +161,9 @@ export async function samLoader(ctx: TjsLoadContext): Promise<Segmenter> {
         }
         return res;
       } finally {
-        // this prompt's tensors; the cached image embedding in feed stays
-        release(p, out, masks);
+        // this prompt's tensors; the cached image embedding in feed stays. The model's output is a class
+        // instance, which release does not walk, so its fields go by name
+        release(p, masks, ...Object.values(out));
       }
     },
     release: (e) => release(e.emb),

@@ -1,14 +1,30 @@
 import { describe, expect, it } from "vitest";
 import { samLoader, vlmLoader, yoloDetector, EmbeddingCache, promptSegmenter } from "@hackbuild/vision";
 
-// a tensor that counts its disposes
-const T = (name: string, freed: string[], dims = [1, 1], data: ArrayLike<number> = [1]) => ({
-  name,
-  dims,
-  data,
-  dispose: () => freed.push(name),
-  slice: () => T(name + ".slice", freed, dims, data),
-});
+// a tensor that counts its disposes and, as onnxruntime's does, cannot be read once disposed
+const T = (name: string, freed: string[], dims = [1, 1], data: ArrayLike<number> = [1]) => {
+  let gone = false;
+  return {
+    name,
+    dims,
+    get data(): ArrayLike<number> {
+      if (gone) throw new Error(`${name} read after dispose`);
+      return data;
+    },
+    dispose: () => {
+      gone = true;
+      freed.push(name);
+    },
+    slice: () => T(name + ".slice", freed, dims, data),
+  };
+};
+// the model output of a real SamModel is a class instance, which release does not walk on its own
+class SamOutput {
+  constructor(
+    readonly pred_masks: unknown,
+    readonly iou_scores: unknown,
+  ) {}
+}
 
 describe("runtime tensors are freed once read", () => {
   it("a vision language answer frees the processor's inputs, the generated ids and their slice", async () => {
@@ -48,7 +64,7 @@ describe("runtime tensors are freed once read", () => {
           Object.assign(
             async () => {
               if (hold) await new Promise<void>((r) => (hold = r));
-              return { pred_masks: T("pred", freed), iou_scores: T("iou", freed, [1, 1], [0.9]) };
+              return new SamOutput(T("pred", freed), T("iou", freed, [1, 1], [0.9]));
             },
             { get_image_embeddings: async () => ({ image_embeddings: T("emb" + n++, freed) }) },
           ),
@@ -93,11 +109,29 @@ describe("runtime tensors are freed once read", () => {
     c.clear();
     await new Promise((r) => setTimeout(r, 0));
     expect(out.sort((x, y) => x - y)).toEqual([1, 2, 3, 22]);
-    // a segmenter given its own cache leaves freeing to that cache's owner
-    const seg = promptSegmenter<number>({ encode: async () => 7, decode: async () => [], release: () => out.push(-1), cache: new EmbeddingCache<number>(1) });
+    // a segmenter given its own cache leaves freeing to that cache's owner, and its dispose leaves that cache alone
+    const theirs = new EmbeddingCache<number>(1);
+    const seg = promptSegmenter<number>({ encode: async () => 7, decode: async () => [], release: () => out.push(-1), cache: theirs });
     await seg.segment({}, { points: [{ x: 0, y: 0 }] }, { key: "x" });
     await seg.segment({}, { points: [{ x: 0, y: 0 }] }, { key: "y" });
+    seg.dispose?.();
     expect(out).not.toContain(-1);
+    expect(theirs.size).toBe(1);
+  });
+
+  it("an embedding still held under some key is not reported as gone", async () => {
+    const out: string[] = [];
+    const c = new EmbeddingCache<string>(2, (e) => out.push(e));
+    c.set("a", "e1");
+    c.set("a", "e1");
+    c.set("b", "e1");
+    c.set("c", "e2");
+    await new Promise((r) => setTimeout(r, 0));
+    // a was pushed out, but b still holds the same embedding
+    expect(out).toEqual([]);
+    c.clear();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(out.sort()).toEqual(["e1", "e2"]);
   });
 
   it("yolo frees its input tensor and every output", async () => {

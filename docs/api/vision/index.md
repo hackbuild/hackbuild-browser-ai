@@ -120,6 +120,24 @@ has(key): boolean;
 
 `boolean`
 
+##### holds()
+
+```ts
+holds(e): boolean;
+```
+
+True when the embedding is still in the cache under some key.
+
+###### Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `e` | `E` |
+
+###### Returns
+
+`boolean`
+
 ##### peek()
 
 ```ts

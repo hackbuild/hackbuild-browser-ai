@@ -93,8 +93,8 @@
       "dist/single/index.iife.js": 18352
     },
     "@hackbuild/vision": {
-      "main: dist/index.js bundled": 33311,
-      "dist/single/index.iife.js": 66163
+      "main: dist/index.js bundled": 33447,
+      "dist/single/index.iife.js": 66291
     },
     "@hackbuild/weights": {
       "main: dist/index.js bundled": 9984,
