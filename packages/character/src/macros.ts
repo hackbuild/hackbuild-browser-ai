@@ -14,12 +14,24 @@ export function fillMacros(text: string, names: { char: string; user: string }):
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 // regex keys come from untrusted cards: they run on a linear time matcher (lore-regex.ts), so a
-// pattern such as (a+)+$ cannot stall the page; a key it does not support matches nothing
+// pattern such as (a+)+$ cannot stall the page; a key it does not support matches nothing.
+// Compiled keys are kept, so a book is compiled once rather than on every turn.
+const compiled = new Map<string, LoreMatcher | null>();
+function cachedLore(source: string, flags: string): LoreMatcher | null {
+  const k = flags + "/" + source;
+  let m = compiled.get(k);
+  if (m === undefined) {
+    if (compiled.size >= 512) compiled.clear();
+    m = compileLore(source, flags);
+    compiled.set(k, m);
+  }
+  return m;
+}
 function keyMatcher(key: string, e: LoreEntry): LoreMatcher | null {
   const flags = e.case_sensitive ? "" : "i";
   if (e.use_regex) {
     const m = /^\/(.+)\/([a-z]*)$/s.exec(key);
-    return m ? compileLore(m[1]!, [...new Set(m[2]! + flags)].join("")) : compileLore(key, flags);
+    return m ? cachedLore(m[1]!, [...new Set(m[2]! + flags)].join("")) : cachedLore(key, flags);
   }
   const k = key.trim();
   return k ? new RegExp(escapeRe(k), flags) : null;

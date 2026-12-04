@@ -32,8 +32,10 @@ type Inst =
   | { op: "assert"; k: "bol" | "eol" | "wb" | "nwb"; x: number }
   | { op: "match" };
 
-/** The most NFA states a key may compile to; larger keys match nothing. */
-const MAX_STATES = 20000;
+/** The most NFA states a key may compile to; larger keys match nothing. Lorebook keys need tens. */
+const MAX_STATES = 1000;
+/** The most compile steps; a repeat around an empty group costs steps but no states. */
+const MAX_STEPS = 50 * MAX_STATES;
 
 class Unsupported extends Error {}
 
@@ -41,33 +43,25 @@ const isWord = (c: number) => (c >= 48 && c <= 57) || (c >= 65 && c <= 90) || (c
 // with u and i together, the word characters also take the two that case fold into them: long s and the Kelvin sign
 const isWordUI = (c: number) => isWord(c) || c === 0x17f || c === 0x212a;
 const isDigit = (c: number) => c >= 48 && c <= 57;
-// ECMAScript WhiteSpace and LineTerminator
-const SPACE = new Set([9, 10, 11, 12, 13, 32, 160, 5760, 8232, 8233, 8239, 8287, 12288, 65279]);
-const isSpace = (c: number) => SPACE.has(c) || (c >= 8192 && c <= 8202);
 const isLine = (c: number) => c === 10 || c === 13 || c === 8232 || c === 8233;
 
-const one = (s: string) => ([...s].length === 1 ? (s.codePointAt(0) as number) : -1);
-// simple case folding, as the u flag uses: the lower case of the upper case, single code points
-// only; the dotted and dotless Turkish i fold to themselves
-function fold(c: number): number {
-  if (c === 0x130 || c === 0x131) return c;
-  const u = one(String.fromCodePoint(c).toUpperCase());
-  const l = one(String.fromCodePoint(u < 0 ? c : u).toLowerCase());
-  return l < 0 ? c : l;
+// One character tested on the native engine: a class, an escape such as \w, or a case insensitive
+// literal. A single anchored character cannot backtrack, and this keeps every character rule
+// (case folding with and without u, class ranges, Annex B escapes) exactly the engine's. Each
+// character's answer is kept, so a text costs one native test per distinct character.
+function native(frag: string, ci: boolean, unicode: boolean): Pred {
+  const re = new RegExp("^(?:" + frag + ")$", (ci ? "i" : "") + (unicode ? "u" : ""));
+  const memo = new Map<number, boolean>();
+  return (c) => {
+    let v = memo.get(c);
+    if (v === undefined) {
+      v = re.test(unicode ? String.fromCodePoint(c) : String.fromCharCode(c));
+      memo.set(c, v);
+    }
+    return v;
+  };
 }
-// a code point and the code points it matches under the i flag. Without u, as in the ECMAScript
-// Canonicalize step, case is compared on the upper case form and never crosses between ASCII
-// and the rest; with u, on the simple case fold
-function caseVariants(c: number, unicode: boolean): number[] {
-  const s = String.fromCodePoint(c);
-  const out = new Set([c]);
-  const cands = [one(s.toLowerCase()), one(s.toUpperCase())];
-  if (unicode) {
-    const f = fold(c);
-    for (const v of [...cands, f]) if (v >= 0 && fold(v) === f) out.add(v);
-  } else for (const v of cands) if (v >= 0 && c < 128 === v < 128) out.add(v);
-  return [...out];
-}
+const hex = (c: number) => c.toString(16).padStart(4, "0");
 
 class Parser {
   private i = 0;
@@ -153,22 +147,15 @@ class Parser {
   }
   private lit(cp: number): Node {
     if (!this.ci) return { t: "char", p: (x) => x === cp };
-    const u = this.unicode;
-    const v = caseVariants(cp, u);
-    return { t: "char", p: (x) => v.includes(x) || caseVariants(x, u).some((y) => v.includes(y)) };
+    return { t: "char", p: native(this.unicode ? `\\u{${cp.toString(16)}}` : `\\u${hex(cp)}`, true, this.unicode) };
   }
   // the escape after a backslash, as a class item: a predicate or one code point
   private escItem(inClass: boolean): Pred | number {
-    const word = this.unicode && this.ci ? isWordUI : isWord;
     const c = this.peek();
     this.i++;
     switch (c) {
-      case "d": return isDigit;
-      case "D": return (x) => !isDigit(x);
-      case "w": return word;
-      case "W": return (x) => !word(x);
-      case "s": return isSpace;
-      case "S": return (x) => !isSpace(x);
+      // inside a class only; the native engine tests the whole class
+      case "d": case "D": case "w": case "W": case "s": case "S": return () => false;
       case "n": return 10;
       case "r": return 13;
       case "t": return 9;
@@ -220,6 +207,7 @@ class Parser {
   private escape(): Node {
     const c = this.peek();
     if (c === "b" || c === "B") { this.i++; return { t: "wb", neg: c === "B" }; }
+    if ("dDwWsS".includes(c) && c) { this.i++; return { t: "char", p: native("\\" + c, this.ci, this.unicode) }; }
     const e = this.escItem(false);
     return typeof e === "number" ? this.lit(e) : { t: "char", p: e };
   }
@@ -230,7 +218,9 @@ class Parser {
     this.i += cp > 0xffff && this.unicode ? 2 : 1;
     return cp;
   }
+  // the class is parsed here to find its end and refuse what is unsupported; the native engine tests it
   private cls(): Node {
+    const start = this.i - 1;
     const neg = this.peek() === "^";
     if (neg) this.i++;
     const items: Pred[] = [];
@@ -250,10 +240,8 @@ class Parser {
       } else items.push(typeof a === "number" ? (x) => x === a : a);
     }
     this.i++;
-    const any = (x: number) => items.some((p) => p(x));
-    const u = this.unicode;
-    const hit = this.ci ? (x: number) => caseVariants(x, u).some(any) : any;
-    return { t: "char", p: neg ? (x) => !hit(x) : hit };
+    void items;
+    return { t: "char", p: native(this.src.slice(start, this.i), this.ci, this.unicode) };
   }
 }
 
@@ -266,7 +254,9 @@ function compile(root: Node): Inst[] {
   };
   // code is laid out in order, so what follows a char or an assertion is the next instruction;
   // splits and jumps out of a branch or a loop are filled in once their target exists
+  let steps = 0;
   const gen = (n: Node): void => {
+    if (++steps > MAX_STEPS) throw new Unsupported("too many steps");
     switch (n.t) {
       case "empty":
         return;

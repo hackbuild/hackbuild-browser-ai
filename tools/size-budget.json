@@ -30,9 +30,9 @@
       "dist/single/index.iife.js": 2998
     },
     "@hackbuild/character": {
-      "main: dist/index.js bundled": 7019,
+      "main: dist/index.js bundled": 7007,
       "wasm/character.wasm": 78775,
-      "dist/single/index.iife.js": 6709
+      "dist/single/index.iife.js": 6703
     },
     "@hackbuild/chat": {
       "main: dist/index.js bundled": 5823,

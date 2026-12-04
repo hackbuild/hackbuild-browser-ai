@@ -4,6 +4,20 @@ Versions follow semver per package; each package is published to npm under @hack
 
 ## 0.1.0 (unreleased)
 
+### character 0.1.5, 2026-12-03
+
+- Review fixes to the lorebook matcher of 0.1.4. A repeat around an
+  empty group (`(?:){1000000000}`) made the compiler loop for seconds
+  or for good; compile steps now have a budget too. The state limit
+  goes from 20,000 to 1,000 (a key with 19,000 states took 19.9 s on
+  20,000 characters; now the largest accepted key takes about 150 ms
+  there, measured), and compiled keys are kept between calls. Each
+  character comparison (a class, `\w` and its kin, a case
+  insensitive literal) is one anchored character tested on the native
+  engine and remembered per character, so case folding with and
+  without u matches the engine exactly; 0.1.4 differed on 14 review
+  cases such as `[\u00b5]` against mu and `\u0390` against U+1FD3.
+
 ### character 0.1.4, 2026-12-03
 
 - Lorebook regular expression keys run on a linear time matcher

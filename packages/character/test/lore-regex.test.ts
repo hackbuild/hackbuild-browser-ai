@@ -93,6 +93,34 @@ describe("lore regex", () => {
     }
   });
 
+  test("case insensitive classes and rare folds agree with the engine (review cases)", () => {
+    const cases: [string, string, string][] = [
+      ["ß", "i", "\u1E9E"], ["[ß]", "i", "\u1E9E"], ["\u03c9", "i", "\u2126"], ["\u00e5", "i", "\u212B"], ["[\u00b5]", "i", "\u03bc"],
+      ["[\u03c2]", "i", "\u03c3"], ["[\u03c2]", "i", "\u03a3"], ["[\u212A]", "iu", "k"], ["[\u017f]", "iu", "s"], ["[\u2126]", "iu", "\u03c9"],
+      ["\u0390", "iu", "\u1FD3"], ["[\u0390]", "iu", "\u1FD3"], ["\u1FD3", "iu", "\u0390"], ["\uFB05", "iu", "\uFB06"], ["i", "iu", "\u0131"], ["[\w-]", "iu", "\u0130"],
+    ];
+    for (const [src, f, t] of cases) {
+      const text = JSON.parse(`"${t}"`) as string;
+      expect(compileLore(src, f)?.test(text), `/${src}/${f} on ${t}`).toBe(new RegExp(src, f).test(text));
+    }
+  });
+
+  test("keys that cost steps without states, or too many states, are refused at once", () => {
+    for (const src of ["(?:){1000000000}a", "(?:(?:a{0}){1000000000}){1000000000}", "(?:a?){600}a{600}", "[a-z]{1001}", "(".repeat(100000) + "a" + ")".repeat(100000)]) {
+      const t0 = performance.now();
+      expect(compileLore(src, "i")).toBeNull();
+      expect(performance.now() - t0, src.slice(0, 30)).toBeLessThan(1000);
+    }
+    // the largest accepted keys stay quick on a long text with no match: about 1000 live states for 20,000 characters
+    const t = ("q".repeat(990) + "!").repeat(21).slice(0, 20000);
+    for (const src of ["[a-z]{995}", "q{995}"]) {
+      const m = compileLore(src, "i");
+      const t0 = performance.now();
+      expect(m?.test(t)).toBe(false);
+      expect(performance.now() - t0, src).toBeLessThan(5000);
+    }
+  });
+
   test("backreferences, lookaround, the v flag and oversized keys match nothing", () => {
     for (const [src, f] of [["(a)\\1", ""], ["a(?=b)", ""], ["a(?!b)", ""], ["(?<=a)b", ""], ["(?<!a)b", ""], ["[a]", "v"], ["(?<n>a)\\k<n>", ""], ["a{1000}{1000}", ""], ["(", ""], ["a", "q"], ["a", "ii"]] as const) {
       expect(compileLore(src, f), `/${src}/${f}`).toBeNull();
