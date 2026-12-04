@@ -8,6 +8,7 @@
 
 import type { TjsLoadContext } from "@hackbuild/devices";
 import { cls, toRaw, type TensorLike } from "./loaders.js";
+import { release } from "./release.js";
 import type { Vlm } from "./types.js";
 
 interface JanusProcessor {
@@ -35,7 +36,11 @@ export async function janusLoader(ctx: TjsLoadContext): Promise<Vlm> {
       const ids = await model.generate({ ...inputs, max_new_tokens: o.maxTokens ?? cap, do_sample: false });
       const start = inputs.input_ids.dims[inputs.input_ids.dims.length - 1]!;
       const gen = ids.slice ? ids.slice(null, [start, null]) : ids;
-      return (processor.batch_decode(gen, { skip_special_tokens: true })[0] ?? "").trim();
+      try {
+        return (processor.batch_decode(gen, { skip_special_tokens: true })[0] ?? "").trim();
+      } finally {
+        release(inputs, ids, gen);
+      }
     },
     dispose: () => model.dispose?.(),
   };

@@ -19,14 +19,17 @@ shared, so a hover and a click on a fresh image encode once.
 ##### Constructor
 
 ```ts
-new EmbeddingCache<E>(max?): EmbeddingCache<E>;
+new EmbeddingCache<E>(max?, onEvict?): EmbeddingCache<E>;
 ```
+
+`onEvict` gets each embedding that leaves the cache (pushed out, deleted, cleared or replaced), to free it.
 
 ###### Parameters
 
 | Parameter | Type | Default value |
 | ------ | ------ | ------ |
 | `max?` | `number` | `4` |
+| `onEvict?` | (`e`) => `void` | `undefined` |
 
 ###### Returns
 
@@ -1009,6 +1012,24 @@ The image encoder: runs once per image.
 ###### Returns
 
 `Promise`\<`E`\>
+
+##### release()?
+
+```ts
+release?(embedding): void;
+```
+
+Frees an embedding that left the segmenter's own cache, once no decode is reading it.
+
+###### Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `embedding` | `E` |
+
+###### Returns
+
+`void`
 
 ***
 

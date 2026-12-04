@@ -9,6 +9,7 @@
 
 import type { OrtModel } from "@hackbuild/devices";
 import type { Box, Detection, Detector, Pixels } from "./types.js";
+import { release } from "./release.js";
 
 /** The 80 COCO class names, in YOLO class index order. */
 export const COCO_LABELS = (
@@ -168,14 +169,19 @@ export function yoloDetector(m: OrtModel, o: { size?: number; labels?: readonly 
       const { data, lb } = letterboxTensor(px, size);
       const feeds = { [m.session.inputNames[0]!]: new m.ort.Tensor("float32", data, [1, 3, size, size]) };
       const res = await m.session.run(feeds);
-      const t = res[m.session.outputNames[0]!]!;
-      const d = {
-        ...(opts.scoreThreshold !== undefined ? { scoreThreshold: opts.scoreThreshold } : {}),
-        ...(opts.maxResults !== undefined ? { max: opts.maxResults } : {}),
-        ...(o.labels ? { labels: o.labels } : {}),
-      };
-      const out = t.data as ArrayLike<number>;
-      return isEnd2End(t.dims) ? decodeYoloEnd2End(out, t.dims, lb, px, d) : decodeYolo(out, t.dims, lb, px, d);
+      try {
+        const t = res[m.session.outputNames[0]!]!;
+        const d = {
+          ...(opts.scoreThreshold !== undefined ? { scoreThreshold: opts.scoreThreshold } : {}),
+          ...(opts.maxResults !== undefined ? { max: opts.maxResults } : {}),
+          ...(o.labels ? { labels: o.labels } : {}),
+        };
+        const out = t.data as ArrayLike<number>;
+        return isEnd2End(t.dims) ? decodeYoloEnd2End(out, t.dims, lb, px, d) : decodeYolo(out, t.dims, lb, px, d);
+      } finally {
+        // the input and every output tensor; the boxes are plain numbers by now
+        release(feeds, res);
+      }
     },
     dispose: () => m.dispose(),
   };

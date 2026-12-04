@@ -2,7 +2,7 @@
 
 Get depth, objects, masks, landmarks and captions from an image or a webcam in your tab, through one models hub that shares the GPU with your scene.
 
-[![npm](https://img.shields.io/npm/v/@hackbuild/vision)](https://www.npmjs.com/package/@hackbuild/vision) [![licence MIT](https://img.shields.io/badge/licence-MIT-blue)](../../LICENSE) ![gzip 32.4 kB measured](https://img.shields.io/badge/gzip-32.4%20kB-blue) ![types included](https://img.shields.io/badge/types-included-blue)
+[![npm](https://img.shields.io/npm/v/@hackbuild/vision)](https://www.npmjs.com/package/@hackbuild/vision) [![licence MIT](https://img.shields.io/badge/licence-MIT-blue)](../../LICENSE) ![gzip 33.3 kB measured](https://img.shields.io/badge/gzip-33.3%20kB-blue) ![types included](https://img.shields.io/badge/types-included-blue)
 
 Browser status: Depth Anything V2 small on webgpu and wasm, the EfficientDet detector on a still frame, SmolVLM 256M and LFM2-VL 450M captions and SlimSAM point masks ran in one automated pass in Chrome 150 on an Apple M1 that nobody has looked at. The webcam landmarkers, the person segmenter, YOLO, and every other browser and device have not run.
 
@@ -305,8 +305,8 @@ Changes are in the repository [CHANGELOG](../../CHANGELOG.md). Code is MIT ([LIC
 
 | file | gzip (measured) | ceiling |
 |---|---|---|
-| `dist/index.js` (main entry, imports external) | 32,443 bytes | 34,065 bytes |
-| `dist/single/index.iife.js` (single file build) | 65,398 bytes | 68,667 bytes |
+| `dist/index.js` (main entry, imports external) | 33,311 bytes | 34,976 bytes |
+| `dist/single/index.iife.js` (single file build) | 66,163 bytes | 69,471 bytes |
 
 Measured 2026-12-03 by `node tools/lint-packages.mjs` (gzip level 9) from the packed
 tarball. Generated from `tools/size-budget.json`; CI fails when a file moves more than

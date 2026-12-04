@@ -313,7 +313,7 @@ Edge pixels: the 3 by 3 Sobel gradient magnitude of luma above `threshold` (defa
 
 ```ts
 class EmbeddingCache<E = unknown> {
-  constructor(max?: number);
+  constructor(max?: number, onEvict?: (e: E) => void);
   hits: number;
   readonly max: number;
   misses: number;
@@ -895,6 +895,7 @@ interface PromptSegmenterOptions<E> {
   decode(embedding: E, prompt: SegmentPrompt, image: unknown): Promise<Mask[]>;
   dispose?(): unknown;
   encode(image: unknown): Promise<E>;
+  release?(embedding: E): void;
 }
 ```
 

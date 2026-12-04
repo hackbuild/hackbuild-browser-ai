@@ -4,6 +4,20 @@ Versions follow semver per package; each package is published to npm under @hack
 
 ## 0.1.0 (unreleased)
 
+### vision 0.3.1, ai-views 0.1.20, 2026-12-03
+
+- vision frees runtime tensors once they are read (audit item: SlimSAM,
+  vision language and YOLO tensors were never disposed). A caption or
+  an answer frees the processor's inputs, the generated ids and their
+  slice; Janus-Pro the same; YOLO its input and every output; SlimSAM
+  the processor's pixels after the encode and each prompt's inputs,
+  masks and scores after its decode. A cached image embedding is freed
+  when it leaves the cache (`EmbeddingCache` takes an `onEvict`,
+  `promptSegmenter` a `release`), and not while a decode still reads
+  it; disposing the segmenter frees what the cache holds. Tests count
+  each dispose with fake tensors and fail on the code before.
+- ai-views takes vision 0.3.1.
+
 ### character 0.1.5, 2026-12-03
 
 - Review fixes to the lorebook matcher of 0.1.4. A repeat around an

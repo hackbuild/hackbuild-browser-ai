@@ -4,6 +4,7 @@
  * the package's model shape.
  */
 
+import { release } from "./release.js";
 import type { TjsLoadContext, TjsModule } from "@hackbuild/devices";
 import { promptSegmenter } from "./segment.js";
 import type { DepthMap, DepthModel, ImageInput, Mask, Segmenter, Vlm } from "./types.js";
@@ -105,7 +106,11 @@ export async function vlmLoader(ctx: TjsLoadContext): Promise<Vlm> {
       const ids = await model.generate({ ...inputs, max_new_tokens: o.maxTokens ?? cap, do_sample: false, ...(rp ? { repetition_penalty: rp } : {}) });
       const start = inputs.input_ids.dims[inputs.input_ids.dims.length - 1]!;
       const gen = ids.slice ? ids.slice(null, [start, null]) : ids;
-      return (processor.batch_decode(gen, { skip_special_tokens: true })[0] ?? "").trim();
+      try {
+        return (processor.batch_decode(gen, { skip_special_tokens: true })[0] ?? "").trim();
+      } finally {
+        release(inputs, ids, gen);
+      }
     },
     dispose: () => model.dispose?.(),
   };
@@ -126,7 +131,10 @@ export async function samLoader(ctx: TjsLoadContext): Promise<Segmenter> {
     async encode(image) {
       const raw = await toRaw(ctx.tjs, image);
       const inputs = (await processor(raw)) as Record<string, unknown>;
-      return { raw, inputs, emb: await model.get_image_embeddings(inputs) };
+      const emb = await model.get_image_embeddings(inputs);
+      // the decoder reads only the sizes from the processor's output, so its pixels go now
+      release(inputs);
+      return { raw, inputs, emb };
     },
     async decode(e, prompt) {
       const pts = prompt.points?.length ? prompt.points : null;
@@ -142,16 +150,22 @@ export async function samLoader(ctx: TjsLoadContext): Promise<Segmenter> {
       for (const k of ["input_points", "input_labels", "input_boxes"]) if (p[k] !== undefined) feed[k] = p[k];
       const out = (await model(feed)) as { pred_masks: unknown; iou_scores: TensorLike };
       const masks = await processor.post_process_masks(out.pred_masks, e.inputs.original_sizes, e.inputs.reshaped_input_sizes);
-      const m = masks[0]!;
-      const [n, h, w] = m.dims.slice(-3) as [number, number, number];
-      const res: Mask[] = [];
-      for (let k = 0; k < n; k++) {
-        const data = new Uint8Array(w * h);
-        for (let i = 0; i < w * h; i++) data[i] = m.data[k * w * h + i] ? 255 : 0;
-        res.push({ width: w, height: h, data, score: out.iou_scores.data[k] ?? 0 });
+      try {
+        const m = masks[0]!;
+        const [n, h, w] = m.dims.slice(-3) as [number, number, number];
+        const res: Mask[] = [];
+        for (let k = 0; k < n; k++) {
+          const data = new Uint8Array(w * h);
+          for (let i = 0; i < w * h; i++) data[i] = m.data[k * w * h + i] ? 255 : 0;
+          res.push({ width: w, height: h, data, score: out.iou_scores.data[k] ?? 0 });
+        }
+        return res;
+      } finally {
+        // this prompt's tensors; the cached image embedding in feed stays
+        release(p, out, masks);
       }
-      return res;
     },
+    release: (e) => release(e.emb),
     dispose: () => model.dispose?.(),
   });
 }

@@ -16,7 +16,17 @@ export class EmbeddingCache<E = unknown> {
   private readonly m = new Map<unknown, Promise<E>>();
   hits = 0;
   misses = 0;
-  constructor(readonly max = 4) {}
+  /** `onEvict` gets each embedding that leaves the cache (pushed out, deleted, cleared or replaced), to free it. */
+  constructor(
+    readonly max = 4,
+    private readonly onEvict?: (e: E) => void,
+  ) {}
+  private out(p: Promise<E> | undefined): void {
+    if (p && this.onEvict) {
+      const f = this.onEvict;
+      p.then(f, () => {});
+    }
+  }
   has(key: unknown): boolean {
     return this.m.has(key);
   }
@@ -25,9 +35,16 @@ export class EmbeddingCache<E = unknown> {
     return this.m.get(key);
   }
   set(key: unknown, v: E | Promise<E>): void {
+    const p = Promise.resolve(v);
+    const was = this.m.get(key);
     this.m.delete(key);
-    this.m.set(key, Promise.resolve(v));
-    while (this.m.size > this.max) this.m.delete(this.m.keys().next().value);
+    this.m.set(key, p);
+    if (was !== p) this.out(was);
+    while (this.m.size > this.max) {
+      const k = this.m.keys().next().value;
+      this.out(this.m.get(k));
+      this.m.delete(k);
+    }
   }
   /** The embedding for `key`, encoding it with `make` on a miss. A failed encode is not kept. */
   getOr(key: unknown, make: () => Promise<E>): Promise<E> {
@@ -47,9 +64,11 @@ export class EmbeddingCache<E = unknown> {
     return p;
   }
   delete(key: unknown): boolean {
+    this.out(this.m.get(key));
     return this.m.delete(key);
   }
   clear(): void {
+    for (const p of this.m.values()) this.out(p);
     this.m.clear();
   }
   get size(): number {
@@ -65,6 +84,8 @@ export interface PromptSegmenterOptions<E> {
   decode(embedding: E, prompt: SegmentPrompt, image: ImageInput): Promise<Mask[]>;
   /** Shared cache; a fresh one holding 4 images when omitted. */
   cache?: EmbeddingCache<E>;
+  /** Frees an embedding that left the segmenter's own cache, once no decode is reading it. */
+  release?(embedding: E): void;
   dispose?(): unknown;
 }
 
@@ -75,18 +96,40 @@ export function hasPrompt(p?: SegmentPrompt): boolean {
 
 /** A segmenter from an encoder and a decoder, with the embedding cache on `cache`. Masks come best first, scores clamped to 0 to 1. */
 export function promptSegmenter<E>(o: PromptSegmenterOptions<E>): Segmenter & { cache: EmbeddingCache<E> } {
-  const own = o.cache ?? new EmbeddingCache<E>();
+  // an embedding pushed out of the cache while a decode still reads it is freed when that decode ends
+  const reading = new Map<E, number>();
+  const evicted = new Set<E>();
+  const free = (e: E) => {
+    if (!o.release) return;
+    if (reading.get(e)) evicted.add(e);
+    else o.release(e);
+  };
+  const own = o.cache ?? new EmbeddingCache<E>(4, free);
   const seg: Segmenter & { cache: EmbeddingCache<E> } = {
     cache: own,
     async segment(image, prompt = {}, so: SegmentOptions = {}) {
       if (!hasPrompt(prompt)) throw new Error("a prompt needs at least one point or a box");
       const cache = (so.cache as EmbeddingCache<E> | undefined) ?? own;
       const emb = await cache.getOr(so.key ?? image, () => o.encode(image));
-      const masks = await o.decode(emb, prompt, image);
+      reading.set(emb, (reading.get(emb) ?? 0) + 1);
+      let masks: Mask[];
+      try {
+        masks = await o.decode(emb, prompt, image);
+      } finally {
+        const n = (reading.get(emb) ?? 1) - 1;
+        if (n > 0) reading.set(emb, n);
+        else {
+          reading.delete(emb);
+          if (evicted.delete(emb)) o.release?.(emb);
+        }
+      }
       for (const m of masks) if (m.score !== undefined) m.score = Math.min(1, Math.max(0, m.score));
       return masks.sort((a, b) => (b.score ?? 0) - (a.score ?? 0));
     },
   };
-  if (o.dispose) seg.dispose = () => o.dispose!();
+  seg.dispose = () => {
+    own.clear();
+    return o.dispose?.();
+  };
   return seg;
 }
